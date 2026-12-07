@@ -4,256 +4,768 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>NADNAPS · it tells you when you're wrong</title>
-<meta name="description" content="Test trading rules on NSE data since 2010 against 1,000 random portfolios, on your own computer. A terminal app for Linux and Windows 11. Early access waiting list.">
+<meta name="description" content="Test trading rules on Indian stocks since 2010 against 1,000 random portfolios, on your own computer. Track your own trades. A terminal app for Linux and Windows 11.">
 <meta property="og:title" content="NADNAPS · it tells you when you're wrong">
-<meta property="og:description" content="Every trading rule we tested failed to beat random picks. Test yours on NSE data since 2010, against 1,000 random portfolios. Join the early-access list.">
+<meta property="og:description" content="Test your trading rule against 1,000 random portfolios before you risk real money. Indian stocks since 2010, on your own computer.">
 <meta property="og:image" content="https://nadnaps-app.github.io/img/og.jpg">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 256 256'%3E%3Crect x='8' y='8' width='240' height='240' rx='56' fill='%23161616'/%3E%3Cpath d='M36 150 C76 150 88 70 128 80 S184 140 220 58' stroke='%23D97757' stroke-width='30' fill='none' stroke-linecap='round'/%3E%3Cpath d='M36 196 C84 192 98 136 140 140 S192 172 220 124' stroke='%237AA2F7' stroke-width='26' fill='none' stroke-linecap='round'/%3E%3Cpath d='M36 234 C96 230 116 196 156 196 S200 206 220 188' stroke='%23E0AF68' stroke-width='22' fill='none' stroke-linecap='round'/%3E%3C/svg%3E">
+<link rel="preload" href="fonts/InterVariable.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/JetBrainsMono-Regular.woff2" as="font" type="font/woff2" crossorigin>
 <style>
-  /* The app's own design values (nadnaps/style.py, the Design rules in its CLAUDE.md): one palette in light and dark,
-     one accent (the logo's orange), green / amber only for meaning, the system font, two corner sizes. */
-  :root { --bg:#FAF9F5; --card:#FFFFFF; --soft:#F0EEE6; --line:#E3E0D6; --fg:#1F1F1F; --muted:#6B6B6B;
-          --accent:#C15F3C; --pos:#385F0D; --warn:#8F5E15; --blue:#3D59A1; --r-control:6px; --r-card:10px; }
-  @media (prefers-color-scheme: dark) {
-    :root { --bg:#161616; --card:#1E1E1E; --soft:#2A2A2A; --line:#2A2A2A; --fg:#E4E4E4; --muted:#9A9A9A;
-            --accent:#D97757; --pos:#9ECE6A; --warn:#E0AF68; --blue:#7AA2F7; }
+  /* Colours: the app's own (nadnaps/style.py, dark): the logo's orange #D97757, blue #7AA2F7 and amber #E0AF68.
+     Redesign (2026-12-07, branch "redesign"): the reference's look (near-black, one orange, huge sans headings, mono
+     text, square corners, flat orange main button and outlined secondary ones). Fonts are bundled (fonts/, SIL OFL):
+     nothing is loaded from another site. */
+  @font-face { font-family: "Inter"; src: url("fonts/InterVariable.woff2") format("woff2"); font-weight: 100 900; font-display: swap; }
+  @font-face { font-family: "JetBrains Mono"; src: url("fonts/JetBrainsMono-Regular.woff2") format("woff2"); font-weight: 400; font-display: swap; }
+  @font-face { font-family: "JetBrains Mono"; src: url("fonts/JetBrainsMono-Bold.woff2") format("woff2"); font-weight: 700; font-display: swap; }
+  :root {
+    --bg: #050408; --panel: #0D0C11; --panel2: #121118; --line: #24232A; --line2: #3A393C;
+    --fg: #C1BFBE; --hi: #F7F7F5; --muted: #8A8890; --accent: #D97757; --on-accent: #18171D;
+    --pos: #9ECE6A; --warn: #E0AF68;
+    --sans: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    --mono: "JetBrains Mono", ui-monospace, Menlo, Consolas, "Liberation Mono", monospace;
   }
   * { box-sizing: border-box; margin: 0; padding: 0; }
   html { scroll-behavior: smooth; }
-  body { background: var(--bg); color: var(--fg); font: 400 17px/1.6 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
-  a { color: var(--accent); }
-  code, .term { font-family: ui-monospace, "JetBrains Mono", SFMono-Regular, Menlo, Consolas, monospace; }
-  .wrap { max-width: 1000px; margin: 0 auto; padding: 0 24px; }
-  header { padding: 24px 0; display: flex; align-items: center; justify-content: space-between; }
-  .logo { display: inline-flex; align-items: center; gap: 12px; font-weight: 800; letter-spacing: .08em;
-          text-decoration: none; color: var(--fg); font-size: 18px; }
-  .logo svg { width: 36px; height: 36px; display: block; }
-  .nav a { color: var(--muted); text-decoration: none; margin-left: 24px; font-size: 15px; }
-  .nav a:hover { color: var(--fg); }
-  .hero { padding: 48px 0 32px; }
-  .kicker { color: var(--muted); font-size: 15px; }
-  h1 { font-size: clamp(40px, 7vw, 72px); line-height: 1.04; font-weight: 800; letter-spacing: -.025em; margin: 12px 0 20px; }
-  h1 span { color: var(--accent); }
-  .lead { color: var(--muted); font-size: clamp(18px, 2.4vw, 21px); max-width: 740px; }
-  .lead b { color: var(--fg); font-weight: 600; }
-  form { margin-top: 32px; display: flex; flex-wrap: wrap; gap: 12px; max-width: 620px; }
-  input[type=email] { flex: 1 1 280px; padding: 14px 16px; border-radius: var(--r-control); border: 1px solid var(--line);
-                      background: var(--card); color: var(--fg); font: inherit; }
-  input[type=email]:focus { outline: none; border-color: var(--accent); }
-  button { padding: 14px 24px; border: 0; border-radius: var(--r-control); background: var(--accent); color: #FFFFFF;
-           font: 600 16px system-ui, -apple-system, "Segoe UI", sans-serif; cursor: pointer; }
-  button:disabled { opacity: .6; cursor: default; }
-  .hp { position: absolute; left: -9999px; }
-  .formnote { margin-top: 12px; color: var(--muted); font-size: 15px; }
-  .install { margin-top: 24px; display: grid; gap: 12px; max-width: 760px; }
-  .install .k { color: var(--muted); font-size: 15px; margin-bottom: 4px; }
-  .install pre { background: var(--soft); border-radius: var(--r-control); padding: 12px 16px; overflow-x: auto; font-size: 15px; }
-  .ok { display: none; margin-top: 16px; padding: 16px 20px; border-radius: var(--r-card); background: var(--card);
-        border: 1px solid var(--line); border-left: 4px solid var(--pos); }
-  .err { display: none; margin-top: 12px; color: var(--warn); font-size: 15px; }
-  video { width: 100%; border-radius: var(--r-card); border: 1px solid var(--line); display: block; margin-top: 32px;
-          background: #161616; }
-  section { padding: 48px 0; border-top: 1px solid var(--line); }
-  h2 { font-size: clamp(26px, 4vw, 36px); line-height: 1.2; font-weight: 800; letter-spacing: -.01em; margin-bottom: 12px; }
-  h2 span { color: var(--accent); }
-  p + p { margin-top: 12px; }
-  .muted { color: var(--muted); }
-  figure { margin-top: 24px; }
-  figure img { width: 100%; border-radius: var(--r-card); border: 1px solid var(--line); display: block; }
-  figcaption { color: var(--muted); font-size: 15px; margin-top: 8px; }
-  .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 16px; margin-top: 24px; }
-  .stat { background: var(--card); border: 1px solid var(--line); border-radius: var(--r-card); padding: 16px 24px; }
-  .stat .v { font-size: 32px; font-weight: 800; letter-spacing: -.01em; font-variant-numeric: tabular-nums; }
-  .stat .l { color: var(--muted); font-size: 15px; }
-  .board { margin-top: 24px; background: var(--card); border: 1px solid var(--line); border-radius: var(--r-card); }
-  .row { display: flex; justify-content: space-between; gap: 16px; padding: 8px 24px; border-bottom: 1px solid var(--line); font-size: 16px; }
-  .row:last-child { border-bottom: 0; }
-  .row code { font-size: 15px; } .row .w { color: var(--muted); }
-  .warn { color: var(--warn); } .pos { color: var(--pos); }
-  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 16px; margin-top: 24px; }
-  .card { background: var(--card); border: 1px solid var(--line); border-radius: var(--r-card); padding: 16px 24px; }
-  .card h3 { font-size: 17px; margin-bottom: 4px; }
-  .card p { color: var(--muted); font-size: 15px; }
-  .term { background: var(--card); border: 1px solid var(--line); border-radius: var(--r-card); padding: 16px 24px;
-          margin: 24px 0 0; font-size: 15px; overflow-x: auto; line-height: 1.8; }
-  .term .p { color: var(--muted); } .term .a { color: var(--pos); } .term .c { color: var(--muted); }
-  .two { display: grid; grid-template-columns: repeat(auto-fit, minmax(380px, 1fr)); gap: 24px; }
-  ul.req { list-style: none; margin-top: 12px; }
-  ul.req li { padding: 8px 0; border-bottom: 1px solid var(--line); color: var(--muted); }
-  ul.req li b { color: var(--fg); font-weight: 600; }
-  .disc { color: var(--muted); font-size: 15px; }
-  footer { padding: 32px 0 64px; color: var(--muted); font-size: 15px; border-top: 1px solid var(--line); }
-  @media (max-width: 640px) { .nav { display: none; } .row { flex-direction: column; gap: 0; } .two { grid-template-columns: 1fr; } }
+  body { background: var(--bg); color: var(--fg); font: 400 15px/1.7 var(--mono); -webkit-font-smoothing: antialiased; }
+  a { color: var(--accent); text-decoration: none; }
+  a:hover { text-decoration: underline; }
+  b, strong { color: var(--hi); font-weight: 700; }
+  .wrap { max-width: 1440px; margin: 0 auto; padding: 0 32px; }
+  .label { font: 400 12px/1.4 var(--mono); letter-spacing: .14em; text-transform: uppercase; color: var(--muted); }
+  .label .dot { color: var(--accent); }
+
+  /* header */
+  header { position: absolute; top: 0; left: 0; right: 0; z-index: 10; }
+  header .wrap { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; height: 88px; }
+  .logo { display: inline-flex; align-items: center; gap: 12px; color: var(--hi); font: 700 15px var(--mono);
+          letter-spacing: .16em; }
+  .logo:hover { text-decoration: none; }
+  nav { display: flex; align-items: center; gap: 4px; padding: 4px; border: 1px solid var(--line2);
+        background: rgba(5,4,8,.72); backdrop-filter: blur(6px); }
+  nav a { padding: 6px 12px; border: 1px solid transparent; }
+  nav a:hover { border-color: var(--accent); }
+  .buy-top { justify-self: end; }
+  nav a { color: var(--muted); font-size: 13px; }
+  nav a:hover { color: var(--hi); text-decoration: none; }
+
+  /* buttons: square, flat orange main, outlined secondary */
+  .btn { display: inline-flex; align-items: center; gap: 8px; height: 48px; padding: 0 24px; font: 700 14px var(--mono);
+         letter-spacing: .04em; border: 1px solid var(--accent); background: var(--accent); color: var(--on-accent);
+         cursor: pointer; }
+  .btn:hover { text-decoration: none; filter: brightness(1.08); }
+  nav a.btn { color: var(--on-accent); }
+  .btn.ghost { background: var(--panel); color: var(--fg); border-color: var(--line2); }
+  .btn.ghost:hover { color: var(--hi); border-color: var(--muted); filter: none; }
+  .btn.small { height: 36px; padding: 0 16px; font-size: 12px; }
+
+  /* the beam: a low-resolution canvas, dithered, scaled up with hard pixels, fading out downwards */
+  #beam { position: absolute; top: 0; left: 0; width: 100%; height: 100vh; min-height: 720px; max-height: 1100px; z-index: -1; opacity: .55;
+          pointer-events: none; image-rendering: pixelated;
+          -webkit-mask-image: linear-gradient(#000 45%, transparent); mask-image: linear-gradient(#000 45%, transparent); }
+  body { position: relative; }
+  /* hero */
+  .hero { padding: 168px 0 64px; border-bottom: 1px solid var(--line); }
+  h1 { font: 700 clamp(48px, 8vw, 96px)/1.0 var(--sans); letter-spacing: -.035em; color: var(--hi); margin: 24px 0 32px;
+       max-width: 14ch; }
+  h1 span, h2 span { color: var(--accent); }
+  .lead { max-width: 64ch; font-size: 16px; }
+  .cta { display: flex; flex-wrap: wrap; gap: 16px; margin-top: 48px; align-items: center; }
+
+  /* sections */
+  section { padding: 96px 0; border-bottom: 1px solid var(--line); }
+  h2 { font: 700 clamp(36px, 5.6vw, 72px)/1.04 var(--sans); letter-spacing: -.03em; color: var(--hi); margin: 16px 0 24px;
+       max-width: 18ch; }
+  h3 { font: 600 20px/1.3 var(--sans); color: var(--hi); letter-spacing: -.01em; margin-bottom: 8px; }
+  section .wrap > p { max-width: 68ch; }
+
+  /* stats strip */
+  .stats { display: grid; grid-template-columns: repeat(4, 1fr); border: 1px solid var(--line2); margin-top: 64px;
+           background: rgba(5,4,8,.45); }
+  .stat { padding: 32px; border-right: 1px solid var(--line); }
+  .stat:last-child { border-right: 0; }
+  .stat .v { font: 700 clamp(36px, 5vw, 64px)/1 var(--sans); color: var(--hi); letter-spacing: -.03em;
+             font-variant-numeric: tabular-nums; }
+  .stat .v.warn { color: var(--accent); }
+  .stat .l { margin-top: 12px; font-size: 13px; color: var(--muted); }
+
+  /* media placeholders (the real screenshots and video are picked later) */
+  .frame { margin-top: 48px; border: 1px solid var(--line2); background: var(--panel); transition: border-color .2s; }
+  .frame:hover { border-color: var(--muted); }
+  .frame .bar { display: flex; gap: 8px; align-items: center; height: 32px; padding: 0 12px; border-bottom: 1px solid var(--line); }
+  .frame .bar i { width: 10px; height: 10px; border-radius: 50%; background: var(--line2); }
+  .frame .bar span { margin-left: 8px; font-size: 12px; color: var(--muted); }
+  .ph { position: relative; aspect-ratio: 16 / 9; display: flex; flex-direction: column; justify-content: center;
+        align-items: center; text-align: center; color: var(--muted); font-size: 13px; overflow: hidden; background: var(--panel); }
+  .ph canvas { position: absolute; inset: 0; width: 100%; height: 100%; image-rendering: pixelated; opacity: .9; }
+  .ph > div { position: relative; padding: 8px 16px; background: rgba(5,4,8,.82); border: 1px solid var(--line2); }
+  .ph b { display: block; color: var(--fg); font-size: 14px; margin-bottom: 4px; }
+  .ph.play::before { content: "▶"; position: relative; z-index: 1; background: rgba(5,4,8,.82); display: grid; place-items: center; width: 72px; height: 72px; margin: 0 auto 16px;
+                     border: 1px solid var(--accent); color: var(--accent); font-size: 24px; }
+
+
+  [hidden] { display: none !important; }
+  /* the race, driven by scroll: the section pins while you scroll through it; everything is drawn from the scroll position */
+  section.scrolly { padding: 0 0 96px; }
+  .track { position: relative; height: 520vh; }
+  .pin { position: sticky; top: 0; height: 100vh; height: 100svh; display: flex; align-items: center; overflow: hidden; }
+  .sgrid { display: grid; grid-template-columns: minmax(300px, .8fr) 1.2fr; gap: 48px; align-items: center; width: 100%; }
+  .rsteps { display: flex; list-style: none; margin: 24px 0 0; border: 1px solid var(--line); width: max-content; max-width: 100%; }
+  .rsteps li { padding: 6px 12px; font-size: 12px; color: var(--muted); border-right: 1px solid var(--line); transition: background .3s, color .3s; }
+  .rsteps li:last-child { border-right: 0; }
+  .rsteps li.on { color: var(--on-accent); background: var(--accent); font-weight: 700; }
+  .rsteps li.done { color: var(--fg); }
+  .sh { font-size: clamp(32px, 4.2vw, 60px); margin: 24px 0 16px; min-height: 2.1em; max-width: 16ch; transition: opacity .25s; }
+  .sh .num { font-variant-numeric: tabular-nums; }
+  .sp { font-size: 15px; min-height: 3.4em; max-width: 44ch; transition: opacity .25s; }
+  .sp b { color: var(--hi); }
+  .fade { opacity: 0; }
+  .rcards { display: grid; grid-template-columns: 1fr 1fr; margin-top: 24px; border-top: 1px solid var(--line); border-left: 1px solid var(--line); }
+  .rcard { text-align: left; padding: 12px 16px; background: transparent; color: var(--muted); border: 0; cursor: pointer; font: 400 13px/1.4 var(--mono);
+           border-right: 1px solid var(--line); border-bottom: 1px solid var(--line); transition: background .2s, box-shadow .2s, color .2s; }
+  .rcard:hover, .rcard:focus-visible { background: var(--panel); color: var(--hi); outline: none; }
+  .rcard[aria-pressed="true"] { background: var(--panel); color: var(--hi); box-shadow: inset 3px 0 0 var(--accent); }
+  .sstage { perspective: 1200px; }
+  .race3d { position: relative; border: 1px solid var(--line2); background: var(--panel); transform-style: preserve-3d; will-change: transform;
+            box-shadow: 0 40px 80px -30px rgba(0,0,0,.8); }
+  .rhead { display: flex; justify-content: space-between; align-items: center; gap: 16px; padding: 14px 20px; border-bottom: 1px solid var(--line); }
+  #rtitle { font: 600 16px var(--sans); color: var(--hi); }
+  .ryears { font-size: 12px; color: var(--muted); }
+  .rplot { position: relative; }
+  #rcanvas { display: block; width: 100%; height: min(56vh, 460px); }
+  .rtip { position: absolute; pointer-events: none; padding: 6px 10px; font-size: 12px; background: var(--bg); color: var(--hi);
+          border: 1px solid var(--line2); white-space: nowrap; display: none; z-index: 2; }
+  .shint { position: absolute; bottom: 24px; left: 50%; transform: translateX(-50%); font-size: 12px; color: var(--muted); transition: opacity .3s;
+           animation: bob 1.6s ease-in-out infinite; }
+  @keyframes bob { 50% { transform: translate(-50%, 6px); } }
+  .rnote { font-size: 14px; color: var(--muted); }
+  @media (max-width: 900px) {
+    .track { height: 460vh; }
+    .sgrid { grid-template-columns: 1fr; gap: 12px; }
+    .label, .rsteps { display: none; }
+    .sh { font-size: 28px; margin: 0 0 8px; min-height: 2.3em; }
+    .sp { font-size: 13px; min-height: 3.2em; }
+    .rcards { display: flex; overflow-x: auto; margin-top: 8px; }
+    .rcard { flex: 0 0 auto; padding: 8px 12px; }
+    #rcanvas { height: 42vh; height: 42svh; }
+  }
+  /* features */
+  .grid { display: grid; grid-template-columns: repeat(3, 1fr); margin-top: 64px; border-top: 1px solid var(--line);
+          border-left: 1px solid var(--line); }
+  .card { padding: 32px; border-right: 1px solid var(--line); border-bottom: 1px solid var(--line); }
+  .card { transition: background .2s, box-shadow .2s; }
+  .card:hover { background: var(--panel); box-shadow: inset 3px 0 0 var(--accent); }
+  .card p { font-size: 14px; }
+  .card .tag { font-size: 11px; letter-spacing: .14em; text-transform: uppercase; color: var(--accent); margin-bottom: 16px; }
+
+  /* gallery */
+  .gallery { display: grid; grid-template-columns: repeat(2, 1fr); gap: 24px; margin-top: 64px; }
+  .gallery .frame { margin-top: 0; }
+  .gallery figcaption { padding: 16px; font-size: 13px; border-top: 1px solid var(--line); }
+
+
+  /* chai: the price as cups of tea: 730 (two a day for a year), paid once, for life */
+  .price.chai { background: radial-gradient(120% 90% at 30% 100%, rgba(217,119,87,.10), transparent 60%), var(--panel); }
+  .chai > div:first-child { display: flex; flex-direction: column; }
+  .price.chai > div + div { background: rgba(13,12,17,.6); }
+  .seg { display: inline-flex; border: 1px solid var(--line2); margin: 24px 0 8px; align-self: flex-start; }
+  .seg button { height: 36px; padding: 0 16px; background: transparent; color: var(--muted); border: 0;
+                font: 400 13px var(--mono); cursor: pointer; }
+  .seg button + button { border-left: 1px solid var(--line2); }
+  .seg button[aria-pressed="true"] { background: var(--accent); color: var(--on-accent); font-weight: 700; }
+  .cups-big { font: 700 clamp(48px, 6vw, 80px)/1 var(--sans); color: var(--hi); letter-spacing: -.03em; margin-top: 16px;
+              font-variant-numeric: tabular-nums; }
+  .cups-big small { font-size: 18px; color: var(--muted); letter-spacing: 0; font-weight: 400; }
+  #cupgrid { display: block; width: 100%; margin-top: 24px; image-rendering: pixelated; }
+  /* price, driven by scroll: the block pins while the cups count up (desktop); on phones it scrolls past normally */
+  section.pricescroll { padding: 0; }
+  .ptrack { position: relative; height: 260vh; }
+  .ppin { position: sticky; top: 0; min-height: 100vh; min-height: 100svh; display: flex; align-items: center; padding: 24px 0; }
+  .ppin .wrap { width: 100%; }
+  .pricescroll h2 { margin-bottom: 0; }
+  .cups-big span { font-variant-numeric: tabular-nums; }
+  @media (max-width: 900px), (max-height: 760px) {
+    .ptrack { height: auto; } .ppin { position: static; min-height: 0; padding: 64px 0; }
+  }
+  .chai .rupees { margin-top: 12px; font-size: 13px; color: var(--muted); min-height: 1.7em; }
+  /* pricing */
+  .price { display: grid; grid-template-columns: 1.1fr 1fr; margin-top: 64px; border: 1px solid var(--line2); }
+  .price > div { padding: 48px; }
+  .price > div + div { border-left: 1px solid var(--line2); background: var(--panel); }
+  .amount { font: 700 clamp(48px, 6vw, 80px)/1 var(--sans); color: var(--hi); letter-spacing: -.03em; margin: 16px 0 16px; }
+  .amount small { font-size: 16px; color: var(--muted); letter-spacing: 0; font-weight: 400; }
+  ul.list { list-style: none; margin-top: 24px; }
+  ul.list li { padding: 12px 0; border-bottom: 1px solid var(--line); font-size: 14px; }
+  ul.list li::before { content: "✓"; color: var(--pos); margin-right: 12px; }
+  .after { margin-top: 12px; font-size: 13px; color: var(--muted); }
+
+  /* need + faq */
+  .two { display: grid; grid-template-columns: 1fr 1fr; gap: 64px; margin-top: 48px; }
+  details { border-bottom: 1px solid var(--line); padding: 20px 0; }
+  details summary { cursor: pointer; color: var(--hi); font: 600 17px var(--sans); list-style: none; display: flex;
+                    justify-content: space-between; gap: 16px; }
+  details summary::-webkit-details-marker { display: none; }
+  details summary::after { content: "+"; color: var(--accent); font-family: var(--mono); }
+  details[open] summary::after { content: "−"; }
+  details p { margin-top: 12px; font-size: 14px; }
+
+  footer { padding: 48px 0 64px; font-size: 12px; color: var(--muted); }
+  footer .disc { max-width: 90ch; }
+  footer .meta { margin-top: 24px; display: flex; justify-content: space-between; flex-wrap: wrap; gap: 16px; }
+
+  @media (max-width: 900px) {
+    nav { display: none; }
+    header .wrap { grid-template-columns: 1fr auto; }
+    #beam { opacity: .3; }
+    .stats { grid-template-columns: 1fr 1fr; }
+    .stat:nth-child(2) { border-right: 0; }
+    .stat:nth-child(-n+2) { border-bottom: 1px solid var(--line); }
+    .grid { grid-template-columns: 1fr 1fr; }
+    .gallery, .price, .two { grid-template-columns: 1fr; }
+    .price > div + div { border-left: 0; border-top: 1px solid var(--line2); }
+  }
+  @media (max-width: 560px) {
+    .wrap { padding: 0 20px; }
+    .hero { padding-top: 120px; }
+    section { padding: 64px 0; }
+    .stats, .grid { grid-template-columns: 1fr; }
+    .stat { border-right: 0; border-bottom: 1px solid var(--line); }
+    .price > div { padding: 32px 24px; }
+  }
 </style>
 </head>
 <body>
-<div class="wrap">
-  <header>
-    <a class="logo" href="#">
-      <svg viewBox="0 0 256 256" aria-hidden="true"><rect x="8" y="8" width="240" height="240" rx="56" fill="#161616"/>
+
+<header>
+  <div class="wrap">
+    <a class="logo" href="#top" aria-label="NADNAPS home">
+      <svg width="28" height="28" viewBox="0 0 256 256" aria-hidden="true"><rect x="8" y="8" width="240" height="240" rx="56" fill="#161616"/>
         <path d="M36 150 C76 150 88 70 128 80 S184 140 220 58" stroke="#D97757" stroke-width="30" fill="none" stroke-linecap="round"/>
         <path d="M36 196 C84 192 98 136 140 140 S192 172 220 124" stroke="#7AA2F7" stroke-width="26" fill="none" stroke-linecap="round"/>
         <path d="M36 234 C96 230 116 196 156 196 S200 206 220 188" stroke="#E0AF68" stroke-width="22" fill="none" stroke-linecap="round"/></svg>
       NADNAPS</a>
-    <nav class="nav"><a href="#scoreboard">Scoreboard</a><a href="#features">What's inside</a><a href="#need">What you need</a></nav>
-  </header>
+    <nav>
+      <a href="#how">How it works</a><a href="#inside">What's inside</a><a href="#price">Price</a>
+    </nav>
+    <a class="btn small buy-top" href="#price">Buy NADNAPS</a>
+  </div>
+</header>
 
+<canvas id="beam" aria-hidden="true"></canvas>
+<main id="top">
   <div class="hero">
-    <div class="kicker">A terminal app for NSE India · Linux and Windows 11 · early access</div>
-    <h1>It tells you when <span>you're wrong.</span></h1>
-    <p class="lead">NADNAPS builds a clean, point-in-time database from NSE's own public files on your computer, then races
-      your trading rule against <b>1,000 random portfolios</b> with the same stocks, exits and costs. A rule counts as an
-      edge only if it beats random picks on years it was not designed on.</p>
-
-    <form id="wl" novalidate>
-      <input type="email" id="email" name="email" placeholder="you@email.com" autocomplete="email" required aria-label="Email address">
-      <input class="hp" type="text" id="website" tabindex="-1" autocomplete="off" aria-hidden="true">
-      <button type="submit" id="btn">Get early access</button>
-    </form>
-    <div class="formnote">Or <a href="#install">install it now</a> with one line. The list gets one email per release. No spam, no tips.</div>
-    <div class="err" id="err">That didn't go through. Please try again, or use <a id="fallback" href="#">this form</a>.</div>
-    <div class="ok" id="ok">You're on the list. We'll email you when NADNAPS is ready to download.</div>
-
-    <video controls preload="none" playsinline poster="img/video-poster.jpg" aria-label="NADNAPS in 60 seconds">
-      <source src="video/nadnaps.mp4" type="video/mp4">
-    </video>
+    <div class="wrap">
+      <div class="label"><span class="dot">●</span> Indian stocks · Linux and Windows 11 · runs on your computer</div>
+      <h1>It tells you when <span>you're wrong.</span></h1>
+      <p class="lead">Build a trading rule from menus, then race it against <b>1,000 random portfolios</b> with the same
+        stocks, exits and costs. A rule counts only if it beats random picks on years it was never shown. Watch today's
+        signals, and keep an honest record of your own trades.</p>
+      <div class="cta">
+        <!-- PAYWALL PLACEHOLDER: point href at the payment page once the provider is set up -->
+        <a class="btn" href="#price">Buy NADNAPS</a>
+        <a class="btn ghost" href="#walkthrough">▶ Watch the walkthrough</a>
+      </div>
+      <div class="frame" id="walkthrough">
+        <div class="bar"><i></i><i></i><i></i><span>NADNAPS · walkthrough</span></div>
+        <!-- VIDEO PLACEHOLDER: the walkthrough video goes here (built from ~/nadnaps-media/screenshots) -->
+        <div class="ph play" data-tile="beam"><div><b>Walkthrough video</b>coming soon</div></div>
+      </div>
+      <div class="stats">
+        <div class="stat"><div class="v">1,000</div><div class="l">random portfolios per test</div></div>
+        <div class="stat"><div class="v">66</div><div class="l">ready-made rule templates</div></div>
+        <div class="stat"><div class="v">2010</div><div class="l">daily prices from, adjusted for splits and bonuses</div></div>
+        <div class="stat"><div class="v">Daily</div><div class="l">updates itself every evening</div></div>
+      </div>
+    </div>
   </div>
 
-  <section id="scoreboard">
-    <h2>The honest answer, <span>so far</span></h2>
-    <p>Every trading rule tested in NADNAPS so far did no better than random picks. That's not a bug. It's the point: a
-      backtest only means something once it's compared with random picks on years it never saw.</p>
-    <div class="stats">
-      <div class="stat"><div class="v">10</div><div class="l">rules tested</div></div>
-      <div class="stat"><div class="v warn">0</div><div class="l">survived</div></div>
-      <div class="stat"><div class="v">1,000</div><div class="l">random portfolios per test</div></div>
-      <div class="stat"><div class="v">74%</div><div class="l">of random picks did as well as <code>hi52_v1</code> on years it never saw</div></div>
+  <section id="how" class="scrolly">
+    <div class="track" id="track">
+      <div class="pin">
+        <div class="wrap sgrid">
+          <div class="stext">
+            <div class="label">01 · How it works</div>
+            <ol class="rsteps" id="rsteps"><li class="on">01 Pick</li><li>02 Backtest</li><li>03 Guess</li><li>04 Race</li></ol>
+            <h2 class="sh" id="sh">Pick a strategy <span>you'd trust.</span></h2>
+            <p class="sp" id="sp">Then scroll, and race it against luck.</p>
+            <div class="rcards" id="rcards" role="group" aria-label="Strategies"></div>
+          </div>
+          <div class="sstage" id="sstage">
+            <div class="race3d" id="race3d">
+              <div class="rhead"><div id="rtitle">Near the 52-week high</div><div class="ryears" id="ryears"></div></div>
+              <div class="rplot"><canvas id="rcanvas" aria-label="Chart"></canvas><div class="rtip" id="rtip"></div></div>
+            </div>
+          </div>
+        </div>
+        <div class="shint" id="shint">Scroll to race ↓</div>
+      </div>
     </div>
-    <div class="board">
-      <div class="row"><span><code>swing_v1</code> <span class="w">the original scanner rule</span></span><span class="warn">no edge</span></div>
-      <div class="row"><span><code>lowvol_trend_v1</code> <span class="w">passed validation, failed its locked test</span></span><span class="warn">no edge</span></div>
-      <div class="row"><span><code>ma_stack_v1</code> <span class="w">moving-average stack</span></span><span class="warn">no edge</span></div>
-      <div class="row"><span><code>donchian_v1</code> <span class="w">Turtle breakout</span></span><span class="warn">no edge</span></div>
-      <div class="row"><span><code>ichimoku_v1</code> <span class="w">cloud breakout</span></span><span class="warn">no edge</span></div>
-      <div class="row"><span><code>knox_div_v1</code> <span class="w">Knoxville divergence</span></span><span class="warn">no edge</span></div>
-      <div class="row"><span><code>mom_12_1_v1</code> <span class="w">12-1 momentum</span></span><span class="warn">no edge</span></div>
-      <div class="row"><span><code>hi52_v1</code> <span class="w">near the 52-week high: passed training, failed unseen years</span></span><span class="warn">no edge</span></div>
-      <div class="row"><span><code>rsi2_v1</code> <span class="w">Connors RSI(2)</span></span><span class="warn">no edge</span></div>
-      <div class="row"><span><code>pead_v1</code> <span class="w">post-earnings drift</span></span><span class="warn">no edge</span></div>
+    <div class="wrap">
+      <p class="rnote">Run the same race on any rule you build, before you risk real money.</p>
     </div>
-    <figure>
-      <img src="img/console.jpg" alt="The NADNAPS research console: data to Tue 27 Oct, 59 backtest runs, 6 of 10 validation looks left, and the note that no run has passed yet." loading="lazy">
-      <figcaption>The research console, in your browser: every run, its verdict, and whether the best result could be luck.</figcaption>
-    </figure>
   </section>
 
-  <section>
-    <h2>Did I <span>fool myself?</span></h2>
-    <p>Test periods are fixed in advance, looks at unseen years are counted and limited to ten, and a locked rule can't be
-      quietly changed afterwards. One screen exists just to ask whether your best result is luck: it counts every try,
-      the chance the best one looks this good by luck alone, and how likely the setting was overfitted.</p>
-    <figure>
-      <img src="img/honesty.jpg" alt="The 'Did I fool myself?' screen: each strategy with its data, tries, best Sharpe, chance it's luck and status." loading="lazy">
-      <figcaption>Every strategy family: tries, best result, the chance it's luck, and its status.</figcaption>
-    </figure>
+  <section id="inside">
+    <div class="wrap">
+      <div class="label">02 · What's inside</div>
+      <h2>Everything a careful trader <span>checks first.</span></h2>
+      <div class="grid">
+        <div class="card"><div class="tag">Lists</div><h3>Today's signals</h3>
+          <p>Top 300, 100 and 50 by turnover, Nifty index lists and your own lists, with what your rule says today.</p></div>
+        <div class="card"><div class="tag">Charts</div><h3>Every company</h3>
+          <p>Price with 20, 50 and 200-day averages, entry and exit days, 52-week range, volume and delivery.</p></div>
+        <div class="card"><div class="tag">Rules</div><h3>Built from menus</h3>
+          <p>Pick conditions from plain menus, or start from one of 66 templates. Write it as text if you prefer.</p></div>
+        <div class="card"><div class="tag">Tests</div><h3>Against random portfolios</h3>
+          <p>1,000 random portfolios with the same exits, sizing and costs. A report says plainly whether it could be luck.</p></div>
+        <div class="card"><div class="tag">Costs</div><h3>Your broker's charges</h3>
+          <p>STT, stamp duty, GST, DP charges and slippage, at Zerodha, Groww, Dhan, Angel One or Upstox rates.</p></div>
+        <div class="card"><div class="tag">Journal</div><h3>An honest journal</h3>
+          <p>Record buys and sells, see profit after charges by financial year, and whether you followed your rule's exit.
+            Export to Excel.</p></div>
+        <div class="card"><div class="tag">Honesty</div><h3>Did I fool myself?</h3>
+          <p>Counts every try, and the chance your best result is luck alone.</p></div>
+        <div class="card"><div class="tag">Daily</div><h3>Up to date by itself</h3>
+          <p>A short update every evening. "New today" lists the signals that just started; alerts can come by email.</p></div>
+        <div class="card"><div class="tag">Private</div><h3>Stays on your computer</h3>
+          <p>Your lists, rules, trades and results never leave it. Dark and light themes, undo instead of "are you sure?".</p></div>
+      </div>
+
+      <div class="gallery">
+        <!-- SCREENSHOT PLACEHOLDERS: pick from ~/nadnaps-media/screenshots/{dark,light}/ (suggested names below) -->
+        <figure class="frame"><div class="ph" data-tile="logo"><div><b>Screenshot</b>02_lists_signals</div></div>
+          <figcaption>Your lists with today's signals: <span style="color:var(--pos)">● entry</span> and <span style="color:var(--warn)">● exit</span>.</figcaption></figure>
+        <figure class="frame"><div class="ph" data-tile="orange"><div><b>Screenshot</b>05_company_chart</div></div>
+          <figcaption>A chart and the key numbers for every company.</figcaption></figure>
+        <figure class="frame"><div class="ph" data-tile="blue"><div><b>Screenshot</b>11_rule_from_menus</div></div>
+          <figcaption>A rule from menus, no code.</figcaption></figure>
+        <figure class="frame"><div class="ph" data-tile="amber"><div><b>Screenshot</b>09_my_trades</div></div>
+          <figcaption>Your trades, profit after charges, and your habits.</figcaption></figure>
+      </div>
+    </div>
   </section>
 
-  <section id="features">
-    <h2>What's <span>inside</span></h2>
-    <div class="two">
-      <figure style="margin-top:0">
-        <img src="img/app.jpg" alt="The NADNAPS terminal app: the strategy picker above the lists, Markets / My lists / NSE indices, and a table of stocks with entry conditions met this month." loading="lazy">
-        <figcaption>Your lists with today's signals: <span class="pos">● entry</span> and <span class="warn">● exit</span>, when each started.</figcaption>
-      </figure>
-      <figure style="margin-top:0">
-        <img src="img/chart.jpg" alt="A company panel: price with 20, 50 and 200-day averages, entry marks, and today's numbers." loading="lazy">
-        <figcaption>A chart and the key numbers for every company, with the rule's entry and exit days.</figcaption>
-      </figure>
+  <section id="price" class="pricescroll">
+    <div class="ptrack" id="ptrack">
+    <div class="ppin">
+    <div class="wrap">
+      <div class="label">03 · Price</div>
+      <h2>730 cups of chai.<br><span>Once. For life.</span></h2>
+      <div class="price chai" id="chai">
+        <div>
+          <div class="label">What it costs</div>
+          <h3 style="margin-top:16px">One year of chai. Then it's yours.</h3>
+          <div class="seg" role="group" aria-label="Show the cost per">
+            <button type="button" data-days="1" aria-pressed="true">Day</button><button type="button" data-days="30" aria-pressed="false">Month</button><button type="button" data-days="365" aria-pressed="false">Year</button>
+          </div>
+          <div class="cups-big"><span id="cupsN">2</span> <small id="cupsW">cups of chai a day</small></div>
+          <canvas id="cupgrid" aria-hidden="true"></canvas>
+        </div>
+        <div>
+          <div class="label">NADNAPS</div>
+          <!-- The price: 730 cups of chai at data-per-cup rupees (10 -> 7,300); the script writes it from that one number -->
+          <div class="amount" id="rupees" data-per-cup="10">₹7,300 <small>one time, for life</small></div>
+          <ul class="list">
+            <li>Market data from 2010, updated every evening</li>
+            <li>66 rule templates and the rule builder</li>
+            <li>Tests against 1,000 random portfolios</li>
+            <li>Your trade journal, with Excel export</li>
+          </ul>
+          <div class="cta" style="margin-top:32px">
+            <!-- PAYWALL PLACEHOLDER: the payment provider's checkout link -->
+            <a class="btn" href="#price" id="buy">Buy NADNAPS</a>
+          </div>
+          <div class="after">You get the licence key and download link by email.</div>
+        </div>
+      </div>
     </div>
-    <div class="grid">
-      <div class="card"><h3>Clean NSE data, on your computer</h3><p>Every trading day since 2010 from NSE's own files, adjusted for splits, bonuses and demergers, with the top 300 as it was each month. 24 checks run every night.</p></div>
-      <div class="card"><h3>Lists and signals</h3><p>Top 300 / 100 / 50 by turnover, NSE index lists (Nifty 50 to Nifty 500) and your own lists, with notes, industries, and what the strategy says today, this week, month or year.</p></div>
-      <div class="card"><h3>66 textbook rules, or your own</h3><p>Start from a template, or write one in plain text: MACD, Bollinger, ADX, stochastics, delivery %, Nifty, market breadth, weekly bars, ranks, targets and stops.</p></div>
-      <div class="card"><h3>Against random portfolios</h3><p>Every test runs your rule against 1,000 random portfolios with the same exits, sizing and costs, then says plainly whether it could be luck.</p></div>
-      <div class="card"><h3>Real costs</h3><p>STT, stamp duty, exchange fees, GST, DP charges, slippage and liquidity limits. Re-price any test at Zerodha, Dhan, Groww, Angel One or Upstox charges, at your own capital.</p></div>
-      <div class="card"><h3>Reports and a console</h3><p>A report for every test: verdict, charts, every trade, higher-cost reruns, market regimes and a tax estimate by financial year. The console puts every run, trade and tax year on one page.</p></div>
-      <div class="card"><h3>Paper books</h3><p>Lock a rule and keep a would-be trading log from the next day on, never rewritten afterwards.</p></div>
-      <div class="card"><h3>Up to date by itself</h3><p>An evening update fetches the newest trading day. "New today" lists every signal that just started, and alerts can come by email.</p></div>
-      <div class="card"><h3>Calm by design</h3><p>A clean terminal app: few buttons, undo instead of "are you sure?", one shortcut list. Export any table as CSV. Nothing about your lists, rules or results leaves your computer.</p></div>
     </div>
-    <div class="term">
-      <div><span class="p">$</span> nadnaps rule check <span class="a">"close &gt; sma(200) and rsi(14) &lt; 35"</span></div>
-      <div><span class="p">$</span> nadnaps research my_rule train <span class="c"># 2012-2017, against 1,000 random portfolios</span></div>
-      <div><span class="p">$</span> nadnaps stress my_rule <span class="c"># rerun at 1.5x and 2x costs</span></div>
     </div>
-    <figure>
-      <img src="img/report.jpg" alt="A NADNAPS report: the verdict and its criteria, then CAGR, Sharpe, drawdown, trades, net P&L, exposure and an after-tax estimate." loading="lazy">
-      <figcaption>A report for every test: the verdict first, then the numbers behind it.</figcaption>
-    </figure>
   </section>
 
   <section id="need">
-    <h2>What you need</h2>
-    <ul class="req">
-      <li><b>Windows 11 or Linux.</b> Windows 10 and macOS are not tested yet.</li>
-      <li><b>Nothing else:</b> a one-line install on each that brings its own Python and needs no administrator rights.</li>
-      <li><b>About 4 GB of RAM</b>, and <b>about 8 GB of disk</b> for the first setup (about 3 GB afterwards).</li>
-      <li><b>Internet</b> for NSE's public files: the last 2 years on first setup (about 45 minutes), the history since 2010 in the background, then a short update each evening.</li>
-    </ul>
-    <div class="install" id="install">
-      <div><div class="k">Windows 11 (64-bit): open PowerShell, paste, press Enter</div>
-        <pre><code>irm https://nadnaps-app.github.io/install.ps1 | iex</code></pre></div>
-      <div><div class="k">Linux (64-bit): open a terminal, paste, press Enter</div>
-        <pre><code>curl -fsSL https://nadnaps-app.github.io/install.sh | sh</code></pre></div>
-      <div class="formnote">Each checks the download is the one published, installs for your user only and opens
-        NADNAPS. The same line updates it; your data stays. Uninstall: Windows Settings &gt; Apps, or the Linux line
-        with <code>| sh -s -- uninstall</code> at the end.</div>
+    <div class="wrap">
+      <div class="label">04 · Good to know</div>
+      <h2>Simple to run.<br><span>Private by design.</span></h2>
+      <div class="two">
+        <div>
+          <ul class="list">
+            <li><b>Windows 11 and Linux</b></li>
+            <li><b>4 GB of memory, 8 GB of free disk</b></li>
+            <li><b>One-step install</b>, everything included</li>
+            <li><b>Ready in about 45 minutes</b>, then it updates itself every evening</li>
+          </ul>
+        </div>
+        <div>
+          <details><summary>Is it investment advice?</summary>
+            <p>No. It's a research tool. It shows when a rule's conditions are met; the decisions are yours.</p></details>
+          <details><summary>One computer or more?</summary>
+            <p>One key, one computer. New computer? We move your key.</p></details>
+          <details><summary>Does it work offline?</summary>
+            <p>Yes, with the data it has. It goes online for the evening update.</p></details>
+          <details><summary>Is my data private?</summary>
+            <p>Yes. Your lists, rules and trades stay on your computer.</p></details>
+        </div>
+      </div>
     </div>
-    <form id="wl2" novalidate style="margin-top:32px">
-      <input type="email" id="email2" placeholder="you@email.com" autocomplete="email" required aria-label="Email address">
-      <button type="submit" id="btn2">Get early access</button>
-    </form>
-    <div class="ok" id="ok2">You're on the list. We'll email you when NADNAPS is ready to download.</div>
   </section>
+</main>
 
-  <section>
+<footer>
+  <div class="wrap">
     <p class="disc"><b>Research and education tool. Information only, not investment advice.</b> NADNAPS gives no buy or
-      sell recommendations; "entry condition met" means a rule's conditions are true, not a tip. Past results do not
-      predict future returns. Your email is used only to tell you when NADNAPS launches.</p>
-  </section>
-
-</div>
+      sell recommendations; past results do not predict future returns. </p>
+    <div class="meta"><span>© 2026 NADNAPS</span><span>Terms · Refunds · Privacy <!-- LEGAL PLACEHOLDER: pages needed before payments --></span></div>
+  </div>
+</footer>
 
 <script>
-  // Waitlist -> Google Form (responses land in its linked Sheet).
-  // Fill these two from the form's pre-filled link: .../forms/d/e/<FORM_ID>/viewform?usp=pp_url&entry.<ENTRY_ID>=test
-  const FORM_ID = "1FAIpQLSftF0B810R2D_bsiRVblp6gvFSf23SdfllnketNJE9-Lkd62w";
-  const ENTRY_ID = "198532299";
-  const ACTION = `https://docs.google.com/forms/d/e/${FORM_ID}/formResponse`;
-  document.getElementById("fallback").href = `https://docs.google.com/forms/d/e/${FORM_ID}/viewform`;
-  const valid = (v) => /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v);
+  /* The beam and the tiles: own code in the reference's manner. A field is drawn at low resolution, mapped through a
+     colour ramp with a 4x4 Bayer dither (between two neighbouring colours, and at the beam's edge between colour and
+     nothing), then scaled up with hard pixels. The beam shimmers slowly; never with "reduce motion". */
+  (() => {
+    const BAYER = [0,8,2,10,12,4,14,6,3,11,1,9,15,7,13,5].map(v => (v + .5) / 16);
+    const bayer = (x, y) => BAYER[(y & 3) * 4 + (x & 3)];
+    const hex = h => [1,3,5].map(i => parseInt(h.slice(i, i + 2), 16));
+    // smooth value noise
+    const hash = (x, y) => { let h = (x * 374761393 + y * 668265263) | 0; h = (h ^ (h >>> 13)) * 1274126177; return ((h ^ (h >>> 16)) >>> 0) / 4294967295; };
+    const sm = t => t * t * (3 - 2 * t);
+    const noise = (x, y) => {
+      const xi = Math.floor(x), yi = Math.floor(y), xf = sm(x - xi), yf = sm(y - yi);
+      const a = hash(xi, yi), b = hash(xi + 1, yi), c = hash(xi, yi + 1), d = hash(xi + 1, yi + 1);
+      return a + (b - a) * xf + (c - a) * yf + (a - b - c + d) * xf * yf;
+    };
+    // ramps, from one edge of the band to the other (the logo's three lines: orange, blue, amber)
+    const RAMPS = {
+      beam:   ["#161616","#2a1a16","#5a2c20","#a8553c","#D97757","#eea98f","#f6e6dc","#c7d6fb","#7AA2F7","#4a68b0",
+               "#2c3550","#6a5430","#E0AF68","#f2d6a4","#9a7536","#3a2c1a","#161616"],
+      orange: ["#5a2c20","#8a4030","#b85c44","#D97757","#e8977c","#f4c2ae","#e8977c","#c4654a"],
+      blue:   ["#1e2a48","#2f4478","#4a68b0","#7AA2F7","#a2bff9","#d0defc","#a2bff9","#5f86d8"],
+      amber:  ["#4a3618","#7a5a28","#b08440","#E0AF68","#ebc68c","#f6e2bc","#ebc68c","#c9964c"],
+      logo:   ["#D97757","#e8977c","#f4e4da","#a2bff9","#7AA2F7","#d0defc","#ebc68c","#E0AF68"],
+    };
+    const rampOf = name => RAMPS[name].map(hex);
 
-  function wire(formId, inputId, btnId, okId) {
-    const f = document.getElementById(formId), inp = document.getElementById(inputId), btn = document.getElementById(btnId);
-    f.addEventListener("submit", async (e) => {
-      e.preventDefault();
-      const v = inp.value.trim(), err = document.getElementById("err");
-      err.style.display = "none";
-      if (!valid(v)) { inp.focus(); inp.setCustomValidity("Please enter a valid email"); inp.reportValidity(); inp.setCustomValidity(""); return; }
-      if (document.getElementById("website").value) return;          // bots fill the hidden field
-      btn.disabled = true; btn.textContent = "Adding…";
-      try {
-        // Google Forms sends no CORS headers: a no-cors POST is accepted but its response can't be read.
-        await fetch(ACTION, { method: "POST", mode: "no-cors", body: new URLSearchParams({ [`entry.${ENTRY_ID}`]: v }) });
-        f.style.display = "none"; document.getElementById(okId).style.display = "block";
-      } catch (_) {
-        btn.disabled = false; btn.textContent = "Get early access"; err.style.display = "block";
+    function paint(canvas, w, h, field, ramp) {
+      canvas.width = w; canvas.height = h;
+      const ctx = canvas.getContext("2d"), img = ctx.createImageData(w, h), d = img.data, n = ramp.length - 1;
+      for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+        const [t, a] = field(x, y), i = (y * w + x) * 4;      // t: 0..1 along the ramp, a: 0..1 coverage
+        if (a <= bayer(x + 1, y + 3)) { d[i + 3] = 0; continue; }
+        const k = Math.max(0, Math.min(n, t * n)), lo = Math.floor(k);
+        const c = ramp[Math.min(n, lo + (k - lo > bayer(x, y) ? 1 : 0))];
+        d[i] = c[0]; d[i + 1] = c[1]; d[i + 2] = c[2]; d[i + 3] = 255;
       }
+      ctx.putImageData(img, 0, 0);
+    }
+
+    // the beam: a band running down-right through the upper right, warped by noise, brightest near its middle
+    const beamRamp = rampOf("beam");   // upper edge orange, then blue, then amber, as in the logo
+    const beamField = (W, H, T) => {
+      const ang = W > H ? 0.62 : 1.0, ca = Math.cos(ang), sa = Math.sin(ang);
+      const cx = W * (W > H ? .7 : .85), cy = H * .3, half = Math.min(W, H) * (W > H ? .3 : .24), diag = Math.hypot(W, H) * .5;
+      return (x, y) => {
+        const dx = x - cx, dy = y - cy, along = dx * ca + dy * sa, across = -dx * sa + dy * ca;
+        const fall = 1 - .5 * (along / diag) ** 2;
+        const warp = (noise(along / 70 + T * .6, across / 18) - .5) * half * .7 + (noise(along / 22 - T, across / 9 + 5) - .5) * half * .25;
+        const s = (across + warp) / (half * fall * (.75 + .5 * noise(along / 45 + 7, T * .3)));   // -1..1 inside
+        const cover = Math.max(0, Math.min(1, (1.35 - Math.abs(s)) / .9)) * Math.max(0, Math.min(1, 1.25 - Math.abs(along) / diag));
+        return [(Math.max(-1.2, Math.min(1.2, s)) / 1.2 + 1) / 2, cover];
+      };
+    };
+    const beam = document.getElementById("beam");
+    const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+    let W = 0, H = 0, T = 0, last = 0, visible = true;
+    const draw = () => paint(beam, W, H, beamField(W, H, T), beamRamp);
+    const size = () => {
+      const r = beam.getBoundingClientRect(), px = Math.max(3, Math.round(r.height / 300));   // about 300 pixels tall
+      W = Math.ceil(r.width / px); H = Math.ceil(r.height / px); draw();
+    };
+    size();
+    let rs; addEventListener("resize", () => { clearTimeout(rs); rs = setTimeout(size, 150); });
+    new IntersectionObserver(([e]) => { visible = e.isIntersecting; }).observe(beam);
+    if (!still) requestAnimationFrame(function tick(now) {
+      if (visible && !document.hidden && now - last > 90) { T = now / 9000; draw(); last = now; }   // ~11 frames a second
+      requestAnimationFrame(tick);
     });
-  }
-  wire("wl", "email", "btn", "ok");
-  wire("wl2", "email2", "btn2", "ok2");
+
+    // tiles: an iridescent swirl, the same dither, drawn once
+    document.querySelectorAll(".ph[data-tile]").forEach((el, j) => {
+      const name = el.dataset.tile, ramp = rampOf(name), c = document.createElement("canvas");
+      const w = Math.max(80, Math.round(el.clientWidth / 5)), h = Math.round(w * 9 / 16);   // 5 px pixels
+      const field = name === "beam"
+        ? (() => { const f = beamField(w, h, 2.3); return (x, y) => { const [t, a] = f(x, y); return [t, a * .9]; }; })()
+        : (x, y) => {
+            const u = x / w, v = y / h, sw = noise(u * 2.2 + j * 3, v * 2.2) * 2.4 + noise(u * 6 + 9, v * 6 + j) * .5;
+            const t = (Math.sin((u * 1.3 + v * .9) * 3 + sw * 2.2) + 1) / 2;
+            return [t, .96 + .04 * noise(u * 9, v * 9 + j)];   // a light grain, almost solid
+          };
+      paint(c, w, h, field, ramp);
+      el.prepend(c);
+    });
+  })();
+</script>
+<script>
+  /* Chai, driven by scroll: the price is 730 cups of chai (two a day for a year), paid once, for life. While you scroll
+     through the price section the cups count up: 2 a day, 60 a month, 730 a year; the grid fills and the Day / Month /
+     Year tabs follow. Desktop: the block pins while it counts. Phones: it counts as the grid scrolls up the screen.
+     A tab click scrolls to its point (or, unpinned, shows it until the next scroll). */
+  (() => {
+    const $ = id => document.getElementById(id);
+    const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const SPRITE = ["#######", "#.....#", "#ttttt#", "#ttttt#", ".#ttt#.", ".#ttt#.", ".#ttt#.", ".#####."];
+    const track = $("ptrack"), grid = $("cupgrid"), N = $("cupsN"), Wd = $("cupsW"), tabs = [...document.querySelectorAll(".seg button")];
+    const rupees = $("rupees"), perCup = parseFloat(rupees.dataset.perCup);
+    if (perCup > 0) rupees.innerHTML = `${"₹" + Math.round(perCup * 730).toLocaleString("en-IN")} <small>one time, for life</small>`;
+    const STAGES = [[0, 1, 2], [.3, 30, 60], [.62, 365, 730]];             // [from scroll, days, cups]
+    const AT = { 1: .1, 30: .45, 365: .85 };                                // where each tab sits
+    const stageAt = p => STAGES.reduce((m, st) => p >= st[0] ? st : m, STAGES[0]);
+    const pinned = () => getComputedStyle(track).height !== "auto" && track.offsetHeight > innerHeight * 1.5;
+
+    let H = 0, dpr = 1, last = -1, override = null;
+    const size = () => {                       // a fixed height that holds 730 cups at the smallest size: no jumps
+      const w = grid.getBoundingClientRect().width, cols = Math.floor(w / 9);
+      H = Math.max(140, Math.ceil(730 / cols) * 10); grid.style.height = H + "px"; dpr = devicePixelRatio || 1;
+      grid.width = Math.round(w * dpr); grid.height = Math.round(H * dpr); last = -1;
+    };
+    const draw = n => {
+      if (n === last) return; last = n;
+      const ctx = grid.getContext("2d"), w = grid.width / dpr;
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.clearRect(0, 0, w, H);
+      let s = 4; for (; s > 1; s--) { const cols = Math.floor(w / (9 * s)); if (cols * Math.floor(H / (10 * s)) >= n) break; }   // biggest size that fits
+      const cw = 9 * s, ch = 10 * s, cols = Math.max(1, Math.floor(w / cw));
+      for (let k = 0; k < n; k++) {
+        const x0 = (k % cols) * cw, y0 = Math.floor(k / cols) * ch;
+        SPRITE.forEach((row, y) => [...row].forEach((c, x) => { if (c === ".") return;
+          ctx.fillStyle = c === "#" ? "rgba(228,228,228,.75)" : (((x + y + k) & 1) ? "#E0AF68" : "#c98a4a");
+          ctx.fillRect(x0 + x * s, y0 + y * s, s, s); }));
+      }
+    };
+    let cur = 0, target = 0, anim, days = 0;   // the scroll picks the stage; the count runs quickly to its true number
+    const paint = n => { N.textContent = n.toLocaleString("en-IN"); draw(n); };
+    const show = st => {
+      if (st[1] !== days) { days = st[1];
+        Wd.textContent = days === 1 ? "cups of chai a day" : days === 30 ? "cups of chai a month" : "cups of chai a year";
+        tabs.forEach(t => t.setAttribute("aria-pressed", String(+t.dataset.days === days))); }
+      if (st[2] === target) return; target = st[2]; cancelAnimationFrame(anim);
+      if (still) { cur = target; paint(cur); return; }
+      const from = cur, t0 = performance.now(), dur = 500;
+      const step = now => { const t = Math.min(1, (now - t0) / dur), e = 1 - (1 - t) ** 3;
+        cur = Math.round(from + (target - from) * e); paint(cur); if (t < 1) anim = requestAnimationFrame(step); };
+      anim = requestAnimationFrame(step);
+    };
+    const fit = () => {                        // a pinned block taller than the window: pin it by its bottom edge
+      const pin = track.firstElementChild; pin.style.top = Math.min(0, innerHeight - pin.offsetHeight) + "px"; };
+    const progress = () => {
+      if (pinned()) { const r = track.getBoundingClientRect(); return Math.max(0, Math.min(1, -r.top / (r.height - innerHeight))); }
+      const r = grid.getBoundingClientRect();  // unpinned: from the grid entering low on the screen to it nearing the top
+      return Math.max(0, Math.min(1, (innerHeight * .9 - r.top) / (innerHeight * .65)));
+    };
+    let ticking = false;
+    const onScroll = () => { if (ticking) return; ticking = true; requestAnimationFrame(() => { ticking = false;
+      if (override != null) { if (Math.abs(progress() - override) < .02) return; override = null; }
+      show(stageAt(progress())); }); };
+    tabs.forEach(t => t.addEventListener("click", () => {
+      const p = AT[t.dataset.days];
+      if (pinned()) { const top = track.getBoundingClientRect().top + scrollY; scrollTo({ top: top + (track.offsetHeight - innerHeight) * p, behavior: "smooth" }); }
+      else { override = progress(); show(stageAt(p)); }
+    }));
+    addEventListener("scroll", onScroll, { passive: true });
+    let rs; addEventListener("resize", () => { clearTimeout(rs); rs = setTimeout(() => { size(); fit(); last = -1; paint(cur); }, 150); });
+    size(); fit(); show(stageAt(progress()));
+  })();
+</script>
+<script>
+  /* The race, driven by scroll (real research results from race.json, loaded when the section comes near). The section
+     pins while you scroll through it and everything is a function of the scroll position p (0..1), so scrolling back
+     plays it backwards: the panel tips up in 3D, the backtest draws, the guess line follows the mouse (a tap on touch),
+     1,000 random portfolios rain in as dots, the strategy's marker lands; for the 52-week high, the years it never saw
+     follow. The panel only tips up as it arrives; then it stays still. Strategy buttons switch at any point. */
+  (() => {
+    const $ = id => document.getElementById(id);
+    const track = $("track"), cv = $("rcanvas"), tip = $("rtip"), panel = $("race3d"), cardsEl = $("rcards");
+    const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const touch = matchMedia("(hover: none)").matches;
+    const INK = { line: "#24232A", axis: "#8A8890", dot: "#5a5862", dotHi: "#E4E4E4", me: "#D97757", guess: "#7AA2F7" };
+    const ORDER = ["hi52", "turtle", "rsi2", "mastack"];
+    const SHORT = { hi52: "52-week high", turtle: "Turtle breakout", rsi2: "RSI(2) dips", mastack: "Moving-average stack" };
+    // the timeline (fractions of the scroll through the section)
+    const T = { curve: [.08, .30], guess: [.30, .40], rain: [.40, .60], land: [.60, .68], swap: [.70, .86], land2: [.86, .92] };
+    const ease = t => t < 0 ? 0 : t > 1 ? 1 : 1 - (1 - t) ** 3;
+    const seg = (p, [a, b]) => Math.max(0, Math.min(1, (p - a) / (b - a)));
+    const lakh = v => "₹" + (v / 100).toFixed(2) + "L";
+    const pct = v => Math.round(v * 100) + "%";
+    const nn = a => a.n.toLocaleString("en-IN");
+
+    let data, id = "hi52", P = 0, guess = null, guessed = false, hover = -1, live = false;
+    let W = 0, H = 0, dpr = 1, layouts = {};
+    const ctx = cv.getContext("2d"), PAD = { l: 56, r: 24, t: 28, b: 40 };
+    const card = () => data.cards[id], acts = () => card().acts;
+    const two = () => !!(acts().built && acts().unseen);
+
+    // ---------- geometry
+    const size = () => { const r = cv.getBoundingClientRect(); dpr = devicePixelRatio || 1; W = r.width; H = r.height;
+      cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr); layouts = {}; };
+    const range = a => { const lo = Math.min(a.random[0], a.end), hi = Math.max(a.random[a.random.length - 1], a.end);
+                         const m = (hi - lo) * .06; return [lo - m, hi + m]; };
+    const X = (v, a) => { const [lo, hi] = range(a); return PAD.l + (v - lo) / (hi - lo) * (W - PAD.l - PAD.r); };
+    const Xinv = (x, a) => { const [lo, hi] = range(a); return lo + (x - PAD.l) / (W - PAD.l - PAD.r) * (hi - lo); };
+    function dots(a, key) {           // a dot plot: each random portfolio stacked in its column (cached per size)
+      if (layouts[key]) return layouts[key];
+      const cols = Math.max(20, Math.floor((W - PAD.l - PAD.r) / 6)), counts = new Array(cols).fill(0);
+      const [lo, hi] = range(a), base = H - PAD.b, col = v => Math.min(cols - 1, Math.floor((v - lo) / (hi - lo) * cols));
+      a.random.forEach(v => counts[col(v)]++);
+      const step = Math.min(6, (base - PAD.t - 34) / Math.max(...counts)), sz = Math.max(1.6, Math.min(4.4, step - 1));
+      const cw = (W - PAD.l - PAD.r) / cols, fill = new Array(cols).fill(0);
+      return layouts[key] = a.random.map((v, i) => { const c = col(v), k = fill[c]++;
+        return { v, x: PAD.l + (c + .5) * cw, y: base - (k + .5) * step, sz, d: (i * 7919 % 1000) / 1000 }; });
+    }
+
+    // ---------- drawing pieces
+    function axisX(a, alpha = 1) {
+      const [lo, hi] = range(a), base = H - PAD.b; ctx.globalAlpha = alpha;
+      ctx.strokeStyle = INK.line; ctx.beginPath(); ctx.moveTo(PAD.l, base + .5); ctx.lineTo(W - PAD.r, base + .5); ctx.stroke();
+      ctx.fillStyle = INK.axis; ctx.font = "12px 'JetBrains Mono', monospace"; ctx.textAlign = "center";
+      const st = [5, 10, 25, 50, 100].find(s => (hi - lo) / s <= (W < 500 ? 4 : 8)) || 100;
+      for (let v = Math.ceil(lo / st) * st; v <= hi; v += st) ctx.fillText(lakh(v), X(v, a), base + 22);
+      ctx.textAlign = "left"; ctx.fillText("What ₹1 lakh became, " + a.years, PAD.l, PAD.t - 10); ctx.globalAlpha = 1;
+    }
+    function vline(x, color, label, dashed, top, alpha = 1) {
+      ctx.save(); ctx.globalAlpha = alpha; ctx.strokeStyle = color; ctx.fillStyle = color; ctx.lineWidth = 2; if (dashed) ctx.setLineDash([5, 4]);
+      ctx.beginPath(); ctx.moveTo(x, top); ctx.lineTo(x, H - PAD.b); ctx.stroke(); ctx.setLineDash([]);
+      ctx.font = "bold 12px 'JetBrains Mono', monospace"; const right = x > W - 170;
+      ctx.textAlign = right ? "right" : "left"; ctx.fillText(label, x + (right ? -8 : 8), top + 12); ctx.restore();
+    }
+    function curve(a, q) {             // the backtest, drawn up to fraction q
+      const c = a.curve, n = Math.max(2, Math.ceil(c.length * q)), lo = Math.min(80, ...c), hi = Math.max(...c) * 1.06, base = H - PAD.b;
+      const x = i => PAD.l + i / (c.length - 1) * (W - PAD.l - PAD.r), y = v => base - (v - lo) / (hi - lo) * (base - PAD.t);
+      ctx.strokeStyle = INK.line; ctx.beginPath(); ctx.moveTo(PAD.l, y(100) + .5); ctx.lineTo(W - PAD.r, y(100) + .5); ctx.stroke();
+      ctx.fillStyle = INK.axis; ctx.font = "12px 'JetBrains Mono', monospace"; ctx.textAlign = "left"; ctx.fillText("₹1L", 8, y(100) + 4);
+      const [y0, y1] = a.years.split("-"); ctx.textAlign = "center"; ctx.fillText(y0, x(0) + 14, base + 22); ctx.fillText(y1, x(c.length - 1) - 14, base + 22);
+      const g = ctx.createLinearGradient(0, PAD.t, 0, base); g.addColorStop(0, "rgba(217,119,87,.30)"); g.addColorStop(1, "rgba(217,119,87,0)");
+      ctx.beginPath(); ctx.moveTo(x(0), base); for (let i = 0; i < n; i++) ctx.lineTo(x(i), y(c[i])); ctx.lineTo(x(n - 1), base); ctx.fillStyle = g; ctx.fill();
+      ctx.beginPath(); for (let i = 0; i < n; i++) (i ? ctx.lineTo : ctx.moveTo).call(ctx, x(i), y(c[i]));
+      ctx.strokeStyle = INK.me; ctx.lineWidth = 2.5; ctx.stroke(); ctx.lineWidth = 1;
+      const v = c[n - 1]; ctx.fillStyle = INK.me; ctx.font = "bold 13px 'JetBrains Mono', monospace"; ctx.textAlign = x(n - 1) > W - 80 ? "right" : "left";
+      ctx.beginPath(); ctx.arc(x(n - 1), y(v), 4, 0, 7); ctx.fill(); ctx.fillText(lakh(v), x(n - 1) + (x(n - 1) > W - 80 ? -10 : 10), y(v) - 10);
+      return v;
+    }
+    function rain(a, key, q, out = 0) { // dots falling in with q (0..1); out (0..1) = falling away
+      dots(a, key).forEach((d, i) => {
+        const p = ease((q - d.d * .6) / .4); if (p <= 0) return;
+        let y = PAD.t + (d.y - PAD.t) * p, al = 1;
+        if (out > 0) { const o = ease((out - d.d * .5) / .5); y += o * (H - d.y + 20); al = 1 - o; if (al <= 0) return; }
+        ctx.globalAlpha = al; ctx.fillStyle = i === hover && !out ? INK.dotHi : INK.dot; ctx.fillRect(d.x - d.sz / 2, y - d.sz / 2, d.sz, d.sz);
+      });
+      ctx.globalAlpha = 1;
+    }
+
+    // ---------- one frame from the scroll position
+    let shown = "", stageKey = "";
+    function words(h, p, key = h) {   // a short fade only when the stage changes; within a stage (a number counting up)
+      const full = h + "|" + p;       // the text is replaced in place, with steady-width digits, so nothing flickers
+      if (full === shown) return; shown = full;
+      const sh = $("sh"), sp = $("sp");
+      if (still || key === stageKey) { stageKey = key; sh.innerHTML = h; sp.innerHTML = p; sh.classList.remove("fade"); sp.classList.remove("fade"); return; }
+      stageKey = key; sh.classList.add("fade"); sp.classList.add("fade");
+      setTimeout(() => { if (stageKey !== key) return; const [hh, pp] = shown.split("|"); sh.innerHTML = hh; sp.innerHTML = pp;
+        sh.classList.remove("fade"); sp.classList.remove("fade"); }, 160);
+    }
+    function steps(n) { [...$("rsteps").children].forEach((li, i) => { li.className = i === n ? "on" : i < n ? "done" : ""; }); }
+
+    function frame() {
+      if (!data) return;
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.clearRect(0, 0, W, H);
+      const c = card(), A = acts(), b = A.built || A.unseen, u = A.unseen, p = P;
+      $("rtitle").textContent = c.title;
+      const youGuess = g => guessed ? ` You guessed it would beat <b>${pct(g)}</b>.` : "";
+      const g1 = guess == null ? null : b.random.filter(v => v < guess).length / b.n;
+
+      if (p < T.guess[0]) {                                   // 1 and 2: pick, then the backtest draws
+        const q = seg(p, T.curve), v = still || q > 0 ? curve(b, still ? 1 : q) : 100;   // nothing drawn before the scroll starts
+        $("ryears").textContent = b.years; steps(q > 0 ? 1 : 0);
+        if (q <= 0) words("Pick a strategy <span>you'd trust.</span>", "Then scroll, and race it against luck.");
+        else words(`₹1 lakh became <span class="num">${lakh(v).replace("L", " lakh")}.</span>`, `${b.years}, ${b.cagr}% a year. Would you trade it?`, "backtest");
+      } else if (p < T.rain[0]) {                             // 3: your guess follows the mouse (a tap on touch)
+        axisX(b); steps(2);
+        if (guess == null) guess = b.random[Math.floor(b.n * .8)];
+        ctx.fillStyle = INK.axis; ctx.font = "13px 'JetBrains Mono', monospace"; ctx.textAlign = "center";
+        ctx.fillText(touch ? "Tap where you think it lands" : "Move your mouse to where you think it lands", W / 2, (H - PAD.b + PAD.t) / 2);
+        vline(X(guess, b), INK.guess, "Your guess " + lakh(guess), true, PAD.t + 4);
+        words(`Where does it land among <span>${nn(b)} random portfolios?</span>`, `Same buy signals, picked at random, same exits and costs. <b>${touch ? "Tap" : "Move your mouse over"} the chart</b> to guess.`);
+      } else {
+        const q = seg(p, T.rain), landed = seg(p, T.land), swapping = two() ? seg(p, T.swap) : 0;
+        if (swapping < .35) {                                 // 4: the rain, then the marker lands
+          axisX(b, 1 - swapping / .35); rain(b, "b", still ? 1 : q, swapping / .35 * 1.2);
+          if (guess != null && swapping === 0) vline(X(guess, b), INK.guess, "Your guess", true, PAD.t + 22);
+          if (landed > 0 && swapping === 0) vline(X(b.end, b), INK.me, SHORT[id] + " " + lakh(b.end), false, PAD.t + 4, landed);
+          $("ryears").textContent = b.years; steps(3);
+          if (landed <= 0) words(`Here come <span>${nn(b)} random portfolios.</span>`, "Each one picks at random among the same buy signals. Same exits, same costs.");
+          else if (two()) words(`It beat <span>${pct(b.beats)}</span> of them.`, `On ${b.years}, the years it was built on. Looks like an edge.${youGuess(g1)}`);
+          else words(`It beat only <span>${pct(b.beats)}</span> of them.`, `Even on ${b.years}, the years it was built on. <b>Random picks did as well.</b>${youGuess(g1)}`);
+        } else {                                              // 5: the years it never saw (52-week high)
+          const q2 = (swapping - .35) / .65, landed2 = seg(p, T.land2);
+          axisX(u, ease(q2 * 2)); rain(u, "u", still ? 1 : q2 * 1.15);
+          if (landed2 > 0) vline(X(u.end, u), INK.me, SHORT[id] + " " + lakh(u.end), false, PAD.t + 4, landed2);
+          $("ryears").textContent = u.years; steps(3);
+          if (landed2 <= 0) words(`Then came <span>the years it never saw.</span>`, `${u.years}. The same strategy, untouched, against ${nn(u)} new random portfolios.`);
+          else words(`It beat only <span>${pct(u.beats)}.</span>`, "On years it never saw. <b>No better than random picks.</b>");
+        }
+      }
+      $("shint").style.opacity = p < .03 ? 1 : 0;
+    }
+
+    // ---------- 3D: the panel tips up as it arrives with the scroll, then stays still (no turning, no leaning)
+    function tilt() {
+      const arrive = ease(seg(P, [0, .1]));
+      panel.style.transform = arrive >= 1 ? "none" : `translateY(${((1 - arrive) * 60).toFixed(1)}px) rotateX(${((1 - arrive) * 38).toFixed(2)}deg)`;
+      panel.style.opacity = (.35 + .65 * arrive).toFixed(3);
+    }
+
+    // ---------- input
+    let ticking = false;
+    const onScroll = () => { if (ticking) return; ticking = true; requestAnimationFrame(() => { ticking = false;
+      const r = track.getBoundingClientRect(), span = r.height - innerHeight;
+      P = Math.max(0, Math.min(1, -r.top / span)); frame(); tilt(); }); };
+    addEventListener("scroll", onScroll, { passive: true });
+    const inGuess = () => P >= T.guess[0] && P < T.rain[0];
+    const setGuess = clientX => { const r = cv.getBoundingClientRect(), b = acts().built || acts().unseen, [lo, hi] = range(b);
+      guess = Math.max(lo, Math.min(hi, Xinv(clientX - r.left, b))); guessed = true; frame(); };
+    addEventListener("pointermove", e => {
+      if (!live) return;
+      if (e.pointerType === "mouse" && inGuess()) setGuess(e.clientX);
+      if (P >= T.land[0]) {                                   // hover a dot
+        const cr = cv.getBoundingClientRect(), x = e.clientX - cr.left, y = e.clientY - cr.top;
+        const a = two() && seg(P, T.swap) >= .35 ? acts().unseen : (acts().built || acts().unseen), L = layouts[a === acts().unseen && two() ? "u" : "b"] || [];
+        let best = -1, bd = 144; L.forEach((d, i) => { const dd = (d.x - x) ** 2 + (d.y - y) ** 2; if (dd < bd) { bd = dd; best = i; } });
+        if (best !== hover) { hover = best; frame(); }
+        if (best >= 0) { tip.style.display = "block"; tip.textContent = `A random portfolio: ₹1L → ${lakh(L[best].v)}`;
+          tip.style.left = Math.min(W - 230, Math.max(0, x + 12)) + "px"; tip.style.top = Math.max(0, y - 36) + "px"; } else tip.style.display = "none";
+      }
+    }, { passive: true });
+    cv.addEventListener("pointerdown", e => { if (inGuess()) setGuess(e.clientX); });
+    cv.addEventListener("pointerleave", () => { tip.style.display = "none"; if (hover >= 0) { hover = -1; frame(); } });
+    let rs; addEventListener("resize", () => { clearTimeout(rs); rs = setTimeout(() => { size(); frame(); }, 150); });
+
+    function pick(k) {
+      id = k; guess = null; guessed = false; hover = -1; layouts = {}; shown = ""; stageKey = "";
+      cardsEl.querySelectorAll(".rcard").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.id === k)));
+      frame();
+    }
+
+    // ---------- start when the section comes near: load the data, run the tilt only while it is on screen
+    new IntersectionObserver(async ([e], o) => {
+      if (!e.isIntersecting) return; o.disconnect();
+      try { data = await (await fetch("race.json")).json(); } catch (_) { $("sp").textContent = "The race could not load."; return; }
+      cardsEl.replaceChildren(...ORDER.filter(k => data.cards[k]).map(k => { const b = document.createElement("button");
+        b.type = "button"; b.className = "rcard"; b.dataset.id = k; b.textContent = data.cards[k].title;
+        b.setAttribute("aria-pressed", String(k === id)); b.onclick = () => pick(k); return b; }));
+      size(); onScroll();
+    }, { rootMargin: "600px" }).observe(track);
+    new IntersectionObserver(([e]) => { live = e.isIntersecting; }).observe(track);
+  })();
 </script>
 </body>
 </html>
