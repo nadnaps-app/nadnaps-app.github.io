@@ -1,0 +1,5 @@
+version=0.1.0
+wheel=https://github.com/nadnaps-app/nadnaps-releases/releases/download/v0.1.0/nadnaps-0.1.0-py3-none-any.whl
+wheel_sha256=d2cd7201dee271711c958755d278021360aa758b29b14bcf09d1bbbd26f4e7a3
+constraints=https://github.com/nadnaps-app/nadnaps-releases/releases/download/v0.1.0/nadnaps-0.1.0-constraints.txt
+constraints_sha256=549c1de6dcb1a9f55660ca82eb0abe821b7d4717df889ce6dfa4d81771970174
