@@ -97,6 +97,7 @@
   .frame .bar { display: flex; gap: 8px; align-items: center; height: 32px; padding: 0 12px; border-bottom: 1px solid var(--line); }
   .frame .bar i { width: 10px; height: 10px; border-radius: 50%; background: var(--line2); }
   .frame .bar span { margin-left: 8px; font-size: 12px; color: var(--muted); }
+  .frame video.walk { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; background: #050408; }
   .ph { position: relative; aspect-ratio: 16 / 9; display: flex; flex-direction: column; justify-content: center;
         align-items: center; text-align: center; color: var(--muted); font-size: 13px; overflow: hidden; background: var(--panel); }
   .ph canvas { position: absolute; inset: 0; width: 100%; height: 100%; image-rendering: pixelated; opacity: .9; }
@@ -163,6 +164,7 @@
   /* gallery */
   .gallery { display: grid; grid-template-columns: repeat(2, 1fr); gap: 24px; margin-top: 64px; }
   .gallery .frame { margin-top: 0; }
+  .gallery img.shot { display: block; width: 100%; height: auto; aspect-ratio: 1600 / 933; background: #161616; }
   .gallery figcaption { padding: 16px; font-size: 13px; border-top: 1px solid var(--line); }
 
 
@@ -249,7 +251,7 @@
     <nav>
       <a href="#how">How it works</a><a href="#inside">What's inside</a><a href="#price">Price</a>
     </nav>
-    <a class="btn small buy-top" href="#price">Buy NADNAPS</a>
+    <a class="btn small buy-top" href="#price">Get NADNAPS</a>
   </div>
 </header>
 
@@ -257,26 +259,27 @@
 <main id="top">
   <div class="hero">
     <div class="wrap">
-      <div class="label"><span class="dot">●</span> Indian stocks · Linux and Windows 11 · runs on your computer</div>
+      <div class="label"><span class="dot">●</span> For Indian stocks · Windows and Linux</div>
       <h1>It tells you when <span>you're wrong.</span></h1>
-      <p class="lead">Build a trading rule from menus, then race it against <b>1,000 random portfolios</b> with the same
-        stocks, exits and costs. A rule counts only if it beats random picks on years it was never shown. Watch today's
-        signals, and keep an honest record of your own trades.</p>
+      <p class="lead">Test your trading rule against <b>1,000 random portfolios</b> before you risk real money.
+        Build it from menus, no code. See where its entry and exit conditions are met today, and keep a record of
+        every trade.</p>
       <div class="cta">
         <!-- PAYWALL PLACEHOLDER: point href at the payment page once the provider is set up -->
-        <a class="btn" href="#price">Buy NADNAPS</a>
+        <a class="btn" href="#price">Get NADNAPS</a>
         <a class="btn ghost" href="#walkthrough">▶ Watch the walkthrough</a>
       </div>
       <div class="frame" id="walkthrough">
         <div class="bar"><i></i><i></i><i></i><span>NADNAPS · walkthrough</span></div>
-        <!-- VIDEO PLACEHOLDER: the walkthrough video goes here (built from ~/nadnaps-media/screenshots) -->
-        <div class="ph play" data-tile="beam"><div><b>Walkthrough video</b>coming soon</div></div>
+        <video class="walk" src="video/nadnaps.mp4" poster="img/video-poster.jpg" controls playsinline preload="metadata"
+          width="1920" height="1080" aria-label="NADNAPS walkthrough, 68 seconds"></video>
       </div>
       <div class="stats">
         <div class="stat"><div class="v">1,000</div><div class="l">random portfolios per test</div></div>
         <div class="stat"><div class="v">66</div><div class="l">ready-made rule templates</div></div>
-        <div class="stat"><div class="v">2010</div><div class="l">daily prices from, adjusted for splits and bonuses</div></div>
-        <div class="stat"><div class="v">Daily</div><div class="l">updates itself every evening</div></div>
+        <!-- 16 years = 2010 to 2026: make it 17 in 2027 -->
+        <div class="stat"><div class="v">16 years</div><div class="l">of daily NSE prices, checked against NSE's own files</div></div>
+        <div class="stat"><div class="v">Daily</div><div class="l">new prices each evening, no clicks</div></div>
       </div>
     </div>
   </div>
@@ -288,7 +291,7 @@
           <div class="stext">
             <div class="label">01 · How it works</div>
             <ol class="rsteps" id="rsteps"><li class="on">01 Pick</li><li>02 Backtest</li><li>03 Guess</li><li>04 Race</li></ol>
-            <h2 class="sh" id="sh">Pick a strategy <span>you'd trust.</span></h2>
+            <h2 class="sh" id="sh">Pick a rule <span>you'd trust.</span></h2>
             <p class="sp" id="sp">Then scroll, and race it against luck.</p>
             <div class="rcards" id="rcards" role="group" aria-label="Strategies"></div>
           </div>
@@ -303,7 +306,7 @@
       </div>
     </div>
     <div class="wrap">
-      <p class="rnote">Run the same race on any rule you build, before you risk real money.</p>
+      <p class="rnote">Run the same race on any rule you build.</p>
     </div>
   </section>
 
@@ -312,37 +315,36 @@
       <div class="label">02 · What's inside</div>
       <h2>Everything a careful trader <span>checks first.</span></h2>
       <div class="grid">
-        <div class="card"><div class="tag">Lists</div><h3>Today's signals</h3>
+        <div class="card"><div class="tag">Lists</div><h3>Today's conditions</h3>
           <p>Top 300, 100 and 50 by turnover, Nifty index lists and your own lists, with what your rule says today.</p></div>
         <div class="card"><div class="tag">Charts</div><h3>Every company</h3>
           <p>Price with 20, 50 and 200-day averages, entry and exit days, 52-week range, volume and delivery.</p></div>
         <div class="card"><div class="tag">Rules</div><h3>Built from menus</h3>
           <p>Pick conditions from plain menus, or start from one of 66 templates. Write it as text if you prefer.</p></div>
         <div class="card"><div class="tag">Tests</div><h3>Against random portfolios</h3>
-          <p>1,000 random portfolios with the same exits, sizing and costs. A report says plainly whether it could be luck.</p></div>
+          <p>1,000 random portfolios with the same exits, sizing and costs. A report says whether it could be luck.</p></div>
         <div class="card"><div class="tag">Costs</div><h3>Your broker's charges</h3>
           <p>STT, stamp duty, GST, DP charges and slippage, at Zerodha, Groww, Dhan, Angel One or Upstox rates.</p></div>
-        <div class="card"><div class="tag">Journal</div><h3>An honest journal</h3>
+        <div class="card"><div class="tag">Journal</div><h3>Your trade record</h3>
           <p>Record buys and sells, see profit after charges by financial year, and whether you followed your rule's exit.
             Export to Excel.</p></div>
         <div class="card"><div class="tag">Honesty</div><h3>Did I fool myself?</h3>
           <p>Counts every try, and the chance your best result is luck alone.</p></div>
         <div class="card"><div class="tag">Daily</div><h3>Up to date by itself</h3>
-          <p>A short update every evening. "New today" lists the signals that just started; alerts can come by email.</p></div>
+          <p>A short update every evening. "New today" lists the conditions met for the first time today; alerts can come by email.</p></div>
         <div class="card"><div class="tag">Private</div><h3>Stays on your computer</h3>
           <p>Your lists, rules, trades and results never leave it. Dark and light themes, undo instead of "are you sure?".</p></div>
       </div>
 
       <div class="gallery">
-        <!-- SCREENSHOT PLACEHOLDERS: pick from ~/nadnaps-media/screenshots/{dark,light}/ (suggested names below) -->
-        <figure class="frame"><div class="ph" data-tile="logo"><div><b>Screenshot</b>02_lists_signals</div></div>
-          <figcaption>Your lists with today's signals: <span style="color:var(--pos)">● entry</span> and <span style="color:var(--warn)">● exit</span>.</figcaption></figure>
-        <figure class="frame"><div class="ph" data-tile="orange"><div><b>Screenshot</b>05_company_chart</div></div>
+        <figure class="frame"><img class="shot" src="img/shot-lists.jpg" alt="The Top 300 list with entry and exit conditions met today" width="1600" height="933" loading="lazy">
+          <figcaption>Your lists with today's conditions: <span style="color:var(--pos)">● entry</span> and <span style="color:var(--warn)">● exit</span>.</figcaption></figure>
+        <figure class="frame"><img class="shot" src="img/shot-chart.jpg" alt="A company chart with its averages and entry and exit days" width="1600" height="933" loading="lazy">
           <figcaption>A chart and the key numbers for every company.</figcaption></figure>
-        <figure class="frame"><div class="ph" data-tile="blue"><div><b>Screenshot</b>11_rule_from_menus</div></div>
+        <figure class="frame"><img class="shot" src="img/shot-rule.jpg" alt="A new rule picked from menus" width="1600" height="933" loading="lazy">
           <figcaption>A rule from menus, no code.</figcaption></figure>
-        <figure class="frame"><div class="ph" data-tile="amber"><div><b>Screenshot</b>09_my_trades</div></div>
-          <figcaption>Your trades, profit after charges, and your habits.</figcaption></figure>
+        <figure class="frame"><img class="shot" src="img/shot-trades.jpg" alt="Open trades with profit after charges and each exit condition" width="1600" height="933" loading="lazy">
+          <figcaption>Your trades, profit after charges, and each exit condition watched for you.</figcaption></figure>
       </div>
     </div>
   </section>
@@ -368,16 +370,16 @@
           <!-- The price: 730 cups of chai at data-per-cup rupees (10 -> 7,300); the script writes it from that one number -->
           <div class="amount" id="rupees" data-per-cup="10">₹7,300 <small>one time, for life</small></div>
           <ul class="list">
-            <li>Market data from 2010, updated every evening</li>
-            <li>66 rule templates and the rule builder</li>
-            <li>Tests against 1,000 random portfolios</li>
-            <li>Your trade journal, with Excel export</li>
+            <li>Know if a rule is skill or luck</li>
+            <li>Every price since 2010, updated every evening</li>
+            <li>Start from 66 ready-made rules</li>
+            <li>See your real profit after charges, in Excel too</li>
           </ul>
           <div class="cta" style="margin-top:32px">
             <!-- PAYWALL PLACEHOLDER: the payment provider's checkout link -->
-            <a class="btn" href="#price" id="buy">Buy NADNAPS</a>
+            <a class="btn" href="#price" id="buy">Get NADNAPS for <span id="buy-price">₹7,300</span></a>
           </div>
-          <div class="after">You get the licence key and download link by email.</div>
+          <div class="after">One payment, no subscription. Licence key and download link by email.</div>
         </div>
       </div>
     </div>
@@ -388,25 +390,35 @@
   <section id="need">
     <div class="wrap">
       <div class="label">04 · Good to know</div>
-      <h2>Simple to run.<br><span>Private by design.</span></h2>
+      <h2>Simple to run.<br><span>Stays on your computer.</span></h2>
       <div class="two">
         <div>
           <ul class="list">
             <li><b>Windows 11 and Linux</b></li>
-            <li><b>4 GB of memory, 8 GB of free disk</b></li>
             <li><b>One-step install</b>, everything included</li>
-            <li><b>Ready in about 45 minutes</b>, then it updates itself every evening</li>
+            <li><b>Lists and charts in about 45 minutes</b>; rule tests open once the full history since 2010 fills in by itself, a few hours later</li>
+            <li><b>Up to date every evening</b></li>
           </ul>
         </div>
         <div>
+          <details><summary>Does it need my broker login?</summary>
+            <p>No. It never places orders and never asks for your broker login. Your money stays
+              with your broker.</p></details>
           <details><summary>Is it investment advice?</summary>
             <p>No. It's a research tool. It shows when a rule's conditions are met; the decisions are yours.</p></details>
-          <details><summary>One computer or more?</summary>
-            <p>One key, one computer. New computer? We move your key.</p></details>
+          <details><summary>Do I need to code?</summary>
+            <p>No. Pick conditions from plain menus, or start from one of 66 ready-made rules. You can also write them
+              as text.</p></details>
+          <details><summary>Will it run on my computer?</summary>
+            <p>Yes, on most laptops from the last few years: Windows 11 or Linux, 8 GB of memory and 15 GB of free
+              disk.</p></details>
           <details><summary>Does it work offline?</summary>
-            <p>Yes, with the data it has. It goes online for the evening update.</p></details>
+            <p>Yes, with the data it has. If your computer was off in the evening, it catches up the next time you
+              open it.</p></details>
           <details><summary>Is my data private?</summary>
             <p>Yes. Your lists, rules and trades stay on your computer.</p></details>
+          <details><summary>One computer or more?</summary>
+            <p>One key, one computer. New computer? We move your key.</p></details>
         </div>
       </div>
     </div>
@@ -416,7 +428,8 @@
 <footer>
   <div class="wrap">
     <p class="disc"><b>Research and education tool. Information only, not investment advice.</b> NADNAPS gives no buy or
-      sell recommendations; past results do not predict future returns. </p>
+      sell recommendations; past results do not predict future returns. NSE and Nifty are trademarks of their owners,
+      as are the broker names on this page; NADNAPS is not affiliated with any of them.</p>
     <div class="meta"><span>© 2026 NADNAPS</span><span>Terms · Refunds · Privacy <!-- LEGAL PLACEHOLDER: pages needed before payments --></span></div>
   </div>
 </footer>
@@ -518,7 +531,11 @@
     const SPRITE = ["#######", "#.....#", "#ttttt#", "#ttttt#", ".#ttt#.", ".#ttt#.", ".#ttt#.", ".#####."];
     const track = $("ptrack"), grid = $("cupgrid"), N = $("cupsN"), Wd = $("cupsW"), tabs = [...document.querySelectorAll(".seg button")];
     const rupees = $("rupees"), perCup = parseFloat(rupees.dataset.perCup);
-    if (perCup > 0) rupees.innerHTML = `${"₹" + Math.round(perCup * 730).toLocaleString("en-IN")} <small>one time, for life</small>`;
+    if (perCup > 0) {
+      const price = "₹" + Math.round(perCup * 730).toLocaleString("en-IN");
+      rupees.innerHTML = `${price} <small>one time, for life</small>`;
+      $("buy-price").textContent = price;
+    }
     const STAGES = [[0, 1, 2], [.3, 30, 60], [.62, 365, 730]];             // [from scroll, days, cups]
     const AT = { 1: .1, 30: .45, 365: .85 };                                // where each tab sits
     const stageAt = p => STAGES.reduce((m, st) => p >= st[0] ? st : m, STAGES[0]);
@@ -686,7 +703,7 @@
       if (p < T.guess[0]) {                                   // 1 and 2: pick, then the backtest draws
         const q = seg(p, T.curve), v = still || q > 0 ? curve(b, still ? 1 : q) : 100;   // nothing drawn before the scroll starts
         $("ryears").textContent = b.years; steps(q > 0 ? 1 : 0);
-        if (q <= 0) words("Pick a strategy <span>you'd trust.</span>", "Then scroll, and race it against luck.");
+        if (q <= 0) words("Pick a rule <span>you'd trust.</span>", "Then scroll, and race it against luck.");
         else words(`₹1 lakh became <span class="num">${lakh(v).replace("L", " lakh")}.</span>`, `${b.years}, ${b.cagr}% a year. Would you trade it?`, "backtest");
       } else if (p < T.rain[0]) {                             // 3: your guess follows the mouse (a tap on touch)
         axisX(b); steps(2);
@@ -694,7 +711,7 @@
         ctx.fillStyle = INK.axis; ctx.font = "13px 'JetBrains Mono', monospace"; ctx.textAlign = "center";
         ctx.fillText(touch ? "Tap where you think it lands" : "Move your mouse to where you think it lands", W / 2, (H - PAD.b + PAD.t) / 2);
         vline(X(guess, b), INK.guess, "Your guess " + lakh(guess), true, PAD.t + 4);
-        words(`Where does it land among <span>${nn(b)} random portfolios?</span>`, `Same buy signals, picked at random, same exits and costs. <b>${touch ? "Tap" : "Move your mouse over"} the chart</b> to guess.`);
+        words(`Where does it land among <span>${nn(b)} random portfolios?</span>`, `Same entry conditions, picked at random, same exits and costs. <b>${touch ? "Tap" : "Move your mouse over"} the chart</b> to guess.`);
       } else {
         const q = seg(p, T.rain), landed = seg(p, T.land), swapping = two() ? seg(p, T.swap) : 0;
         if (swapping < .35) {                                 // 4: the rain, then the marker lands
@@ -702,7 +719,7 @@
           if (guess != null && swapping === 0) vline(X(guess, b), INK.guess, "Your guess", true, PAD.t + 22);
           if (landed > 0 && swapping === 0) vline(X(b.end, b), INK.me, SHORT[id] + " " + lakh(b.end), false, PAD.t + 4, landed);
           $("ryears").textContent = b.years; steps(3);
-          if (landed <= 0) words(`Here come <span>${nn(b)} random portfolios.</span>`, "Each one picks at random among the same buy signals. Same exits, same costs.");
+          if (landed <= 0) words(`Here come <span>${nn(b)} random portfolios.</span>`, "Each one picks at random among the same entry conditions. Same exits, same costs.");
           else if (two()) words(`It beat <span>${pct(b.beats)}</span> of them.`, `On ${b.years}, the years it was built on. Looks like an edge.${youGuess(g1)}`);
           else words(`It beat only <span>${pct(b.beats)}</span> of them.`, `Even on ${b.years}, the years it was built on. <b>Random picks did as well.</b>${youGuess(g1)}`);
         } else {                                              // 5: the years it never saw (52-week high)
@@ -710,7 +727,7 @@
           axisX(u, ease(q2 * 2)); rain(u, "u", still ? 1 : q2 * 1.15);
           if (landed2 > 0) vline(X(u.end, u), INK.me, SHORT[id] + " " + lakh(u.end), false, PAD.t + 4, landed2);
           $("ryears").textContent = u.years; steps(3);
-          if (landed2 <= 0) words(`Then came <span>the years it never saw.</span>`, `${u.years}. The same strategy, untouched, against ${nn(u)} new random portfolios.`);
+          if (landed2 <= 0) words(`Then came <span>the years it never saw.</span>`, `${u.years}. The same rule, untouched, against ${nn(u)} new random portfolios.`);
           else words(`It beat only <span>${pct(u.beats)}.</span>`, "On years it never saw. <b>No better than random picks.</b>");
         }
       }
