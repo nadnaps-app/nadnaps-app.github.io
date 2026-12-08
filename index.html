@@ -168,7 +168,7 @@
   .gallery figcaption { padding: 16px; font-size: 13px; border-top: 1px solid var(--line); }
 
 
-  /* chai: the price as cups of tea: 730 (two a day for a year), paid once, for life */
+  /* chai: the price as cups of tea: 730 (two a day for a year), paid once, yours to keep */
   .price.chai { background: radial-gradient(120% 90% at 30% 100%, rgba(217,119,87,.10), transparent 60%), var(--panel); }
   .chai > div:first-child { display: flex; flex-direction: column; }
   .price.chai > div + div { background: rgba(13,12,17,.6); }
@@ -332,7 +332,7 @@
           <p>Counts every try, and the chance your best result is luck alone.</p></div>
         <div class="card"><div class="tag">Daily</div><h3>Up to date by itself</h3>
           <p>A short update every evening. "New today" lists the conditions met for the first time today; alerts can come by email.</p></div>
-        <div class="card"><div class="tag">Private</div><h3>Stays on your computer</h3>
+        <div class="card"><div class="tag">Private</div><h3>Never leaves your computer</h3>
           <p>Your lists, rules, trades and results never leave it. Dark and light themes, undo instead of "are you sure?".</p></div>
       </div>
 
@@ -354,7 +354,7 @@
     <div class="ppin">
     <div class="wrap">
       <div class="label">03 · Price</div>
-      <h2>730 cups of chai.<br><span>Once. For life.</span></h2>
+      <h2>730 cups of chai.<br><span>Once. Yours to keep.</span></h2>
       <div class="price chai" id="chai">
         <div>
           <div class="label">What it costs</div>
@@ -368,7 +368,7 @@
         <div>
           <div class="label">NADNAPS</div>
           <!-- The price: 730 cups of chai at data-per-cup rupees (10 -> 7,300); the script writes it from that one number -->
-          <div class="amount" id="rupees" data-per-cup="10">₹7,300 <small>one time, for life</small></div>
+          <div class="amount" id="rupees" data-per-cup="10">₹7,300 <small>one time, yours to keep</small></div>
           <ul class="list">
             <li>Know if a rule is skill or luck</li>
             <li>Every price since 2010, updated every evening</li>
@@ -379,7 +379,8 @@
             <!-- PAYWALL PLACEHOLDER: the payment provider's checkout link -->
             <a class="btn" href="#price" id="buy">Get NADNAPS for <span id="buy-price">₹7,300</span></a>
           </div>
-          <div class="after">One payment, no subscription. Licence key and download link by email.</div>
+          <div class="after">One payment, no subscription. 7-day refund, no questions asked. Licence key and download link
+            by email.</div>
         </div>
       </div>
     </div>
@@ -521,7 +522,7 @@
   })();
 </script>
 <script>
-  /* Chai, driven by scroll: the price is 730 cups of chai (two a day for a year), paid once, for life. While you scroll
+  /* Chai, driven by scroll: the price is 730 cups of chai (two a day for a year), paid once, yours to keep. While you scroll
      through the price section the cups count up: 2 a day, 60 a month, 730 a year; the grid fills and the Day / Month /
      Year tabs follow. Desktop: the block pins while it counts. Phones: it counts as the grid scrolls up the screen.
      A tab click scrolls to its point (or, unpinned, shows it until the next scroll). */
@@ -533,7 +534,7 @@
     const rupees = $("rupees"), perCup = parseFloat(rupees.dataset.perCup);
     if (perCup > 0) {
       const price = "₹" + Math.round(perCup * 730).toLocaleString("en-IN");
-      rupees.innerHTML = `${price} <small>one time, for life</small>`;
+      rupees.innerHTML = `${price} <small>one time, yours to keep</small>`;
       $("buy-price").textContent = price;
     }
     const STAGES = [[0, 1, 2], [.3, 30, 60], [.62, 365, 730]];             // [from scroll, days, cups]
