@@ -22,6 +22,7 @@
 #   NADNAPS_WHEEL        a wheel already on disk instead of the download (and NADNAPS_CONSTRAINTS, a constraints file)
 #   NADNAPS_NO_LAUNCH    1 = do not open NADNAPS at the end
 #   NADNAPS_AS_ROOT      1 = allow root (a throwaway container)
+#   NADNAPS_KEY          the licence key, written so the first open is already activated (else NADNAPS asks for it)
 
 main() {
     set -eu
@@ -108,6 +109,7 @@ main() {
     INSTALLED=$("$BIN" --version 2>/dev/null) || fail "NADNAPS was installed but does not start. Run: $BIN doctor"
 
     menu_entry "$BIN"
+    save_key
 
     say ""
     say "Done: $INSTALLED."
@@ -115,6 +117,7 @@ main() {
     say "last 2 years and builds the database by itself (about 45 minutes; you can close the window, it keeps going);"
     say "the older history follows in the background. After that it updates every evening at 18:45 and 21:45 IST."
     say "Update: paste the same line again. Uninstall: the same line with  | sh -s -- uninstall  at the end."
+    say "A licence key keeps NADNAPS updating; enter it at the first open or in Settings > Licence."
     if [ "${NADNAPS_NO_LAUNCH:-}" != "1" ] && [ -t 1 ] && (: </dev/tty) 2>/dev/null; then
         say ""
         say "Opening NADNAPS..."
@@ -180,6 +183,25 @@ Terminal=true
 Categories=Office;Finance;
 EOF
     command -v update-desktop-database >/dev/null 2>&1 && update-desktop-database "$APPS" >/dev/null 2>&1 || true
+}
+
+save_key() {
+    # the licence key: from NADNAPS_KEY, or asked once (unless launching is off, so the installer tests never block).
+    CONF="${XDG_CONFIG_HOME:-$HOME/.config}/nadnaps"
+    KEY="${NADNAPS_KEY:-}"
+    if [ -z "$KEY" ] && [ "${NADNAPS_NO_LAUNCH:-}" != "1" ] && (: </dev/tty) 2>/dev/null; then
+        printf '\nYour NADNAPS licence key (press enter to add it later in Settings): ' >/dev/tty
+        IFS= read -r KEY </dev/tty 2>/dev/null || KEY=""
+    fi
+    KEY=$(printf '%s' "$KEY" |  tr '[:lower:]' '[:upper:]' | tr -cd 'A-Z0-9-')
+    [ -z "$KEY" ] && return 0
+    case "$KEY" in
+        NAD-????-????-????) ;;
+        *) say "That does not look like a NADNAPS key (NAD-XXXX-XXXX-XXXX); add it later in Settings > Licence."; return 0 ;;
+    esac
+    mkdir -p "$CONF"
+    printf '{\n  "key": "%s"\n}\n' "$KEY" >"$CONF/licence.json"
+    say "Licence key saved; NADNAPS confirms it when it next goes online."
 }
 
 uninstall() {

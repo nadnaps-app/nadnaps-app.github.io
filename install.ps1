@@ -22,6 +22,7 @@
 #   NADNAPS_SETUP      a Setup file already on disk instead of the download (its SHA-256 is still checked when
 #                      NADNAPS_SETUP_SHA256 is set)
 #   NADNAPS_NO_LAUNCH  1 = do not open NADNAPS at the end
+#   NADNAPS_KEY        the licence key, written so the first open is already activated (else NADNAPS asks for it)
 
 & {
     $ErrorActionPreference = "Stop"
@@ -102,6 +103,22 @@
         Say "builds the database by itself (about 45 minutes; you can close the window, it keeps going); the older history"
         Say "follows in the background. After that it updates every evening at 18:45 and 21:45 IST."
         Say "Uninstall: Settings > Apps > NADNAPS."
+
+        # the licence key: from NADNAPS_KEY, or asked once (skipped when launching is off, so tests never block)
+        $key = $env:NADNAPS_KEY
+        if (-not $key -and $env:NADNAPS_NO_LAUNCH -ne "1") {
+            $key = Read-Host "Your NADNAPS licence key (press enter to add it later in Settings)"
+        }
+        $key = ($key -replace "[^A-Za-z0-9-]", "").ToUpper()
+        if ($key -match "^NAD(-[A-Z0-9]{4}){3}$") {
+            $conf = Join-Path $env:APPDATA "nadnaps"
+            New-Item -ItemType Directory -Force -Path $conf | Out-Null
+            "{`n  `"key`": `"$key`"`n}" | Set-Content -Encoding ascii -Path (Join-Path $conf "licence.json")
+            Say "Licence key saved; NADNAPS confirms it when it next goes online."
+        } elseif ($key) {
+            Say "That does not look like a NADNAPS key (NAD-XXXX-XXXX-XXXX); add it later in Settings > Licence."
+        }
+
         if ($env:NADNAPS_NO_LAUNCH -ne "1") {
             $wt = Join-Path $env:LOCALAPPDATA "Microsoft\WindowsApps\wt.exe"
             if (Test-Path $wt) {
