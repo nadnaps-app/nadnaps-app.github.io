@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Privacy · NADNAPS</title>
+<style>
+  @font-face { font-family: "Inter"; src: url("../fonts/InterVariable.woff2") format("woff2"); font-weight: 100 900; font-display: swap; }
+  @font-face { font-family: "JetBrains Mono"; src: url("../fonts/JetBrainsMono-Regular.woff2") format("woff2"); font-weight: 400; font-display: swap; }
+  @font-face { font-family: "JetBrains Mono"; src: url("../fonts/JetBrainsMono-Bold.woff2") format("woff2"); font-weight: 700; font-display: swap; }
+  :root { --bg: #050408; --line: #24232A; --fg: #C1BFBE; --hi: #F7F7F5; --muted: #8A8890; --accent: #D97757; --warn: #E0AF68;
+    --sans: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    --mono: "JetBrains Mono", ui-monospace, Menlo, Consolas, "Liberation Mono", monospace; }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { background: var(--bg); color: var(--fg); font: 400 15px/1.7 var(--mono); -webkit-font-smoothing: antialiased; }
+  main { max-width: 760px; margin: 0 auto; padding: 64px 24px 96px; }
+  a { color: var(--accent); }
+  b, strong { color: var(--hi); }
+  .back { font-size: 13px; color: var(--muted); }
+  h1 { font: 700 clamp(32px, 5vw, 48px)/1.1 var(--sans); color: var(--hi); letter-spacing: -.03em; margin: 24px 0 8px; }
+  h2 { font: 700 20px/1.3 var(--sans); color: var(--hi); margin: 40px 0 12px; }
+  p, li { margin-bottom: 12px; }
+  ul { padding-left: 24px; }
+  .date { color: var(--muted); font-size: 13px; }
+</style>
+</head>
+<body>
+<main>
+<a class="back" href="../">← NADNAPS</a>
+<h1>Privacy</h1>
+<p class="date">Last updated: 9 Dec 2026</p>
+
+<p>NADNAPS runs on your computer. Your lists, rules, trades, notes, test results and settings are kept there and are
+  never sent to us. This page lists everything that does leave your computer, and why.</p>
+
+<h2>What the app sends</h2>
+<ul>
+  <li><b>The licence check.</b> When you enter your key, and during the evening update, the app sends your licence key,
+    a device id and the app's version to our licence server. The device id is a one-way, salted hash of your computer's
+    id: it tells us the key is used on the same computer, but it cannot be turned back into your computer's id. The
+    server keeps the key, that hashed id, the version and the date it last saw them.</li>
+  <li><b>Market data downloads.</b> The app downloads public price, delivery, index and calendar files from the National
+    Stock Exchange of India's websites. Like any website visit, those sites see your internet address. Nothing about you
+    or your use of NADNAPS is sent with these downloads.</li>
+  <li><b>Crash reports and questions, only when you choose.</b> If the app stops on an error, it writes a report on your
+    computer and asks you what to do with it the next time it starts. Nothing is sent unless you choose "Send", or turn on "Always send" for later reports. The
+    report is shown to you in full before you send it. Your home folder, your user name and the stocks and notes of your
+    trades are replaced with placeholders. A sent report, or a question you send from Help and support, is stored as a
+    private record that only we can read. A reply address is optional.</li>
+  <li><b>Email alerts, only if you set them up.</b> They are sent from your own email account, with settings you enter;
+    those settings stay on your computer.</li>
+</ul>
+
+<h2>When you buy</h2>
+<p>Payments are handled by our payment provider. We never see your card or bank details. We receive your name,
+  email address, the amount and the order number, and we use them to send your licence key and download link, to
+  answer you, and to keep the records the law requires.</p>
+
+<h2>This website</h2>
+<p>The site uses no cookies, no analytics and no trackers, and its fonts and video are served from the site itself. It
+  is hosted on GitHub Pages, which may record visits as described in GitHub's own privacy statement.</p>
+
+<h2>Your choices</h2>
+<ul>
+  <li>To move your key to a new computer, or to have your licence record deleted, write to us at the address below.</li>
+  <li>To remove NADNAPS and its data from your computer: on Windows, the uninstaller deletes the data when you
+    ask it to; on Linux, delete the data folder after uninstalling. Nothing about you stays with us except the licence
+    record above.</li>
+</ul>
+
+<h2>Contact</h2>
+<p>NADNAPS, India. Email: <a href="mailto:nadnaps.app+support@gmail.com">nadnaps.app+support@gmail.com</a>.</p>
+</main>
+</body>
+</html>
