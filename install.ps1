@@ -1,8 +1,8 @@
 # NADNAPS for Windows: the one-line install. Paste into PowerShell (Start > type PowerShell > Enter):
 #
-#     irm https://nadnaps-app.github.io/install.ps1 | iex
+#     irm https://nadnaps.in/install.ps1 | iex
 #
-# It reads https://nadnaps-app.github.io/windows.json (the newest version: its Setup file's address and SHA-256),
+# It reads https://nadnaps.in/windows.json (the newest version: its Setup file's address and SHA-256),
 # downloads that Setup file, checks its SHA-256, and runs it silently for this Windows user (no administrator
 # rights): NADNAPS with its own Python in AppData\Local\Programs\NADNAPS, a Start menu entry, the `nadnaps` command,
 # and Uninstall in Settings > Apps. Then it opens NADNAPS, which builds its database by itself the first time.
@@ -29,7 +29,7 @@
     $ProgressPreference = "SilentlyContinue"
     [Net.ServicePointManager]::SecurityProtocol = [Net.ServicePointManager]::SecurityProtocol -bor 3072   # TLS 1.2
 
-    $Manifest = "https://nadnaps-app.github.io/windows.json"
+    $Manifest = "https://nadnaps.in/windows.json"
     if ($env:NADNAPS_MANIFEST) { $Manifest = $env:NADNAPS_MANIFEST }
     $App = Join-Path $env:LOCALAPPDATA "Programs\NADNAPS"
     $Python = Join-Path $App "python\python.exe"

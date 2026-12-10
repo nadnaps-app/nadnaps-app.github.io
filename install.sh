@@ -1,9 +1,9 @@
 #!/bin/sh
 # NADNAPS for Linux: the one-line install. Paste into a terminal:
 #
-#     curl -fsSL https://nadnaps-app.github.io/install.sh | sh
+#     curl -fsSL https://nadnaps.in/install.sh | sh
 #
-# It reads https://nadnaps-app.github.io/linux.txt (the newest version: the addresses and SHA-256 of its wheel and of
+# It reads https://nadnaps.in/linux.txt (the newest version: the addresses and SHA-256 of its wheel and of
 # the exact library versions it was tested with), downloads both, checks them, installs uv (Astral's Python tool,
 # pinned) if it is missing, then NADNAPS with its own Python 3.13 for this user (no sudo): the `nadnaps` command in
 # ~/.local/bin and an entry in the applications menu. Then it opens NADNAPS, which builds its database by itself the
@@ -11,7 +11,7 @@
 #
 # Uninstall (your data stays in ~/.local/share/nadnaps; delete that folder too to remove everything):
 #
-#     curl -fsSL https://nadnaps-app.github.io/install.sh | sh -s -- uninstall
+#     curl -fsSL https://nadnaps.in/install.sh | sh -s -- uninstall
 #
 # Rules for a script run through `curl | sh` (2026-12-06): POSIX sh only (Debian / Ubuntu run dash), everything
 # inside main() called on the LAST line (a download cut short runs nothing), https only, every file checked against
@@ -28,7 +28,7 @@ main() {
     set -eu
     UV_VERSION="0.13.0"          # a release at least two weeks old when this was written (as on Windows)
     PYTHON="3.13"                # the version NADNAPS was tested with
-    MANIFEST="${NADNAPS_MANIFEST:-https://nadnaps-app.github.io/linux.txt}"
+    MANIFEST="${NADNAPS_MANIFEST:-https://nadnaps.in/linux.txt}"
     APPS="${XDG_DATA_HOME:-$HOME/.local/share}/applications"
     ICONS="${XDG_DATA_HOME:-$HOME/.local/share}/icons/hicolor/scalable/apps"
 
@@ -40,7 +40,7 @@ main() {
 
     case "$(uname -s)" in
         Linux) ;;
-        *) fail "This installer is for Linux. On Windows use the PowerShell line on https://nadnaps-app.github.io" ;;
+        *) fail "This installer is for Linux. On Windows use the PowerShell line on https://nadnaps.in" ;;
     esac
     case "$(uname -m)" in
         x86_64 | amd64 | aarch64 | arm64) ;;
