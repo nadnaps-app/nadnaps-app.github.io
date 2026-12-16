@@ -178,7 +178,7 @@
   .trial-form label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
   .trial-form input { min-height: 48px; min-width: 0; width: 280px; padding: 0 16px; border-radius: var(--r-control);
                       border: 1px solid var(--bar); background: var(--bg); color: var(--fg); font: 400 15px var(--sans); }
-  .hp { position: absolute; left: -9999px; width: 1px; height: 1px; opacity: 0; }
+  .hp { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); opacity: 0; pointer-events: none; }
   .plan-form { flex-direction: column; align-items: stretch; margin-top: auto; }
   .plan-form[hidden], .btn[hidden] { display: none; }
   .plan-form input { width: 100%; }
