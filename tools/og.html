@@ -1,0 +1,47 @@
+<!doctype html>
+<!-- The link preview image (img/og.jpg, 1200 x 630). The numbers come from race.json (NADNAPS's own saved reports):
+     tools/render_images.py fills /*OG*/ with the 52-week-high rule's two runs (years it was built on, years it never
+     saw), renders this page with headless Chrome and saves the JPEG. Do not type numbers in here. -->
+<html lang="en"><head><meta charset="utf-8">
+<style>
+  @font-face { font-family: "Inter"; src: url("../fonts/InterVariable.woff2") format("woff2"); font-weight: 100 900; }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { width: 1200px; height: 630px; overflow: hidden; background: #161616; color: #E4E4E4;
+               font-family: "Inter", sans-serif; font-feature-settings: "tnum", "cv11"; }
+  .logo { position: absolute; left: 64px; top: 56px; display: flex; align-items: center; gap: 16px;
+          font-weight: 700; font-size: 24px; letter-spacing: .12em; }
+  h1 { position: absolute; left: 64px; top: 144px; font-size: 64px; line-height: 1.08; font-weight: 700; letter-spacing: -.02em; }
+  .bars { position: absolute; left: 64px; right: 64px; top: 264px; }
+  .rule { font-size: 20px; font-weight: 600; color: #9A9A9A; }
+  .m { margin-top: 24px; }
+  .row { display: flex; justify-content: space-between; align-items: baseline; }
+  .when { font-size: 28px; font-weight: 600; }
+  .val { font-size: 40px; font-weight: 700; }
+  .track { height: 20px; margin-top: 12px; border-radius: 6px; background: #2A2A2A; overflow: hidden; }
+  .fill { height: 100%; border-radius: 6px; }
+  .skill .val { color: #9ECE6A; } .skill .fill { background: #9ECE6A; }
+  .luck .fill { background: #9A9A9A; }
+  .url { position: absolute; left: 64px; bottom: 48px; font-size: 22px; color: #9A9A9A; }
+  .note { position: absolute; right: 64px; bottom: 48px; font-size: 22px; color: #9A9A9A; }
+</style></head>
+<body>
+<div class="logo"><svg width="56" height="56" viewBox="0 0 256 256"><rect x="8" y="8" width="240" height="240" rx="56" fill="#1E1E1E" stroke="#2A2A2A" stroke-width="5"/><path d="M36 150 C76 150 88 70 128 80 S184 140 220 58" stroke="#D97757" stroke-width="30" fill="none" stroke-linecap="round"/><path d="M36 196 C84 192 98 136 140 140 S192 172 220 124" stroke="#7AA2F7" stroke-width="26" fill="none" stroke-linecap="round"/><path d="M36 234 C96 230 116 196 156 196 S200 206 220 188" stroke="#E0AF68" stroke-width="22" fill="none" stroke-linecap="round"/></svg>NADNAPS</div>
+<h1>Looked like skill. Was luck.</h1>
+<div class="bars">
+  <div class="rule" id="rule"></div>
+  <div class="m skill"><div class="row"><span class="when">On the years it was built on</span><span class="val" id="bv"></span></div><div class="track"><div class="fill" id="bf"></div></div></div>
+  <div class="m luck"><div class="row"><span class="when">On years it never saw</span><span class="val" id="uv"></span></div><div class="track"><div class="fill" id="uf"></div></div></div>
+</div>
+<div class="url">nadnaps.in</div>
+<div class="note">Share of 1,000 random portfolios it beat, after costs</div>
+<script>
+const OG = /*OG*/null;
+const pct = x => (x * 100).toFixed(1) + "%";
+document.getElementById("rule").textContent = OG.title;
+for (const [v, f, x] of [["bv", "bf", OG.built], ["uv", "uf", OG.unseen]]) {
+  document.getElementById(v).textContent = pct(x);
+  document.getElementById(f).style.width = pct(x);
+}
+document.fonts.ready.then(() => { document.title = "ready"; });
+</script>
+</body></html>

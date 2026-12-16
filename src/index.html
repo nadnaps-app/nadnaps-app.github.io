@@ -1,0 +1,705 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NADNAPS: test trading rules on Indian stocks, skill or luck</title>
+<meta name="description" content="Test your trading rule on Indian stocks against 1,000 random portfolios and see if it is skill or luck. A desktop app for Windows 11 and Linux.">
+<link rel="canonical" href="https://nadnaps.in/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="NADNAPS">
+<meta property="og:url" content="https://nadnaps.in/">
+<meta property="og:title" content="NADNAPS: is your trading rule skill or luck?">
+<meta property="og:description" content="Test your trading rule on Indian stocks against 1,000 random portfolios, on years it never saw. A desktop app for Windows 11 and Linux.">
+<meta property="og:image" content="https://nadnaps.in/img/og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Looked like skill. Was luck. The rule Near the 52-week high beat {{BUILT_BEAT}} of 1,000 random portfolios on the years it was built on, and {{UNSEEN_BEAT}} on years it never saw.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="NADNAPS: is your trading rule skill or luck?">
+<meta name="twitter:description" content="Test your trading rule on Indian stocks against 1,000 random portfolios, on years it never saw. A desktop app for Windows 11 and Linux.">
+<meta name="theme-color" content="#161616" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#FAF9F5" media="(prefers-color-scheme: light)">
+<meta name="color-scheme" content="dark light">
+<link rel="icon" href="img/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="img/apple-touch-icon.png">
+<link rel="preload" href="fonts/InterVariable.woff2" as="font" type="font/woff2" crossorigin>
+<style>
+  /* Colours, corners, spacing and body size are the app's own (nadnaps/style.py): the page looks like NADNAPS.
+     Dark by default, light when the computer is light, like the app's Auto. Fonts are bundled (fonts/, SIL OFL).
+     Type scale 13 / 15 / 18 / 24 / 36 / 56. Spacing 2 4 8 12 16 24 32 48 64. */
+  @font-face { font-family: "Inter"; src: url("fonts/InterVariable.woff2") format("woff2"); font-weight: 100 900; font-display: swap; }
+  :root {
+    --bg: #161616; --card: #1E1E1E; --soft: #2A2A2A; --line: #2A2A2A; --fg: #E4E4E4; --muted: #9A9A9A;
+    --accent: #D97757; --on-accent: #161616; --pos: #9ECE6A; --warn: #E0AF68; --neg: #F7768E; --nifty: #7AA2F7;
+    --bar: #3A3A3A; --r-control: 6px; --r-card: 10px;
+    --sans: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    --window-shadow: 0 24px 64px rgba(0,0,0,.35); --lift: none;
+  }
+  @media (prefers-color-scheme: light) {
+    :root { --bg: #FAF9F5; --card: #FFFFFF; --soft: #F0EEE6; --line: #E3E0D6; --fg: #1F1F1F; --muted: #6B6B6B;
+            --accent: #A84F2E; --on-accent: #FFFFFF; --pos: #385F0D; --warn: #8F5E15; --neg: #B8323F; --nifty: #3D59A1;
+            --bar: #D6D3CA;
+            --lift: 0 1px 2px rgba(31,31,31,.04), 0 8px 24px rgba(31,31,31,.04); --window-shadow: var(--lift); }
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; }
+  section, .trial, .plan, #top { scroll-margin-top: 64px; }
+  body { background: var(--bg); color: var(--fg); font: 400 15px/1.6 var(--sans); -webkit-font-smoothing: antialiased;
+         font-feature-settings: "cv11"; }
+  a { color: var(--accent); }
+  .num { font-family: var(--sans); font-variant-numeric: tabular-nums; font-feature-settings: "tnum", "cv11"; }
+  .muted { color: var(--muted); }
+  .pos { color: var(--pos); }
+  .wrap { max-width: 1200px; margin: 0 auto; padding: 0 24px; }
+  section { padding: 64px 0; border-top: 1px solid var(--line); }
+  h1 { font: 700 56px/1.08 var(--sans); letter-spacing: -.02em; text-wrap: balance; }
+  h2 { font: 700 36px/1.15 var(--sans); letter-spacing: -.015em; max-width: 24ch; text-wrap: balance; }
+  h3 { font: 600 18px/1.3 var(--sans); }
+  h1 em { font-style: normal; color: var(--muted); }
+  .lead { font-size: 18px; color: var(--muted); max-width: 56ch; margin-top: 16px; }
+  .lead b { color: var(--fg); font-weight: 600; }
+  .label { font: 600 13px/1.4 var(--sans); color: var(--muted); }
+  .kicker { margin-bottom: 16px; }
+
+  /* buttons: one main (accent) per view, the rest quiet */
+  .btn { white-space: nowrap; display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 48px; padding: 0 24px;
+         border-radius: var(--r-control); font: 600 15px var(--sans); text-decoration: none; cursor: pointer;
+         border: 1px solid var(--accent); background: var(--accent); color: var(--on-accent); }
+  .btn:hover { filter: brightness(1.08); }
+  .btn.quiet { background: transparent; color: var(--fg); border-color: var(--bar); }
+  .btn.quiet:hover { border-color: var(--muted); filter: none; }
+  .btn:focus-visible, a:focus-visible, button:focus-visible, summary:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+  /* logo: tile in the card colour with a hairline, so it reads on both themes */
+  .mark { flex: none; }
+  .mark .tile-bg { fill: var(--card); stroke: var(--line); stroke-width: 1px; vector-effect: non-scaling-stroke; }
+  .mark .l1 { stroke: #D97757; } .mark .l2 { stroke: #7AA2F7; } .mark .l3 { stroke: #E0AF68; }
+  @media (prefers-color-scheme: light) { .mark .l1 { stroke: #A84F2E; } .mark .l2 { stroke: #3D59A1; } .mark .l3 { stroke: #8F5E15; } }
+
+  /* header: sticky; a quiet trial button shows once the hero has scrolled away */
+  header { position: sticky; top: 0; z-index: 20; background: color-mix(in srgb, var(--bg) 88%, transparent);
+           backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); border-bottom: 1px solid var(--line); }
+  header .wrap { display: flex; align-items: center; gap: 16px; height: 64px; }
+  .logo { display: inline-flex; align-items: center; gap: 12px; color: var(--fg); text-decoration: none;
+          font: 700 15px var(--sans); letter-spacing: .12em; min-height: 44px; }
+  nav.main { display: flex; gap: 4px; margin-left: auto; }
+  nav.main a { color: var(--muted); text-decoration: none; padding: 8px 12px; border-radius: var(--r-control);
+               white-space: nowrap; display: inline-flex; align-items: center; min-height: 44px; }
+  nav.main a:hover { color: var(--fg); background: var(--soft); }
+  header .btn { min-height: 44px; padding: 0 16px; }
+  .head-trial { visibility: hidden; opacity: 0; }
+  header.past-hero .head-trial { visibility: visible; opacity: 1; }
+  .menu-btn { display: none; margin-left: auto; min-height: 44px; min-width: 64px; padding: 0 16px; border-radius: var(--r-control);
+              background: transparent; color: var(--fg); border: 1px solid var(--bar); font: 600 15px var(--sans); cursor: pointer; }
+  .sheet { position: absolute; top: calc(100% + 8px); right: 16px; left: 16px; padding: 8px; background: var(--card);
+           border: 1px solid var(--line); border-radius: var(--r-card); box-shadow: var(--window-shadow); }
+  .sheet[hidden] { display: none; }
+  .shots[hidden] { display: none; }
+  .sheet a { display: flex; align-items: center; min-height: 48px; padding: 0 16px; border-radius: var(--r-control);
+             color: var(--fg); text-decoration: none; font-size: 15px; }
+  .sheet a:hover { background: var(--soft); }
+
+  /* hero */
+  .hero { display: grid; grid-template-columns: 1fr 1.15fr; gap: 48px; align-items: center; padding: 64px 0; }
+  .cta { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 32px; align-items: center; }
+  .cta .note { color: var(--muted); font-size: 13px; width: 100%; }
+
+  /* app-window frame: the hero report, the race panels' look and the screenshot slots */
+  .window { background: var(--card); border: 1px solid var(--line); border-radius: var(--r-card); overflow: hidden;
+            box-shadow: var(--window-shadow); }
+  .window .bar { min-height: 32px; display: flex; align-items: center; padding: 4px 16px; line-height: 1.4; background: var(--soft);
+                 border-bottom: 1px solid var(--line); font-size: 13px; color: var(--muted); }
+  .window .body { padding: 24px; }
+  /* hero: one rule, two bars (share of 1,000 random portfolios it beat) */
+  .caught .rule { margin-bottom: 8px; }
+  .meter { padding: 16px 0; }
+  .meter + .meter { border-top: 1px solid var(--line); }
+  .meter .when { font-size: 13px; color: var(--muted); }
+  .meter .row { display: flex; justify-content: space-between; align-items: baseline; gap: 16px; margin-top: 4px; }
+  .meter .say { font: 600 18px/1.3 var(--sans); }
+  .meter .val { font: 700 24px/1.2 var(--sans); }
+  .meter .track { height: 12px; margin-top: 12px; border-radius: var(--r-control); background: var(--soft); overflow: hidden; }
+  .meter .fill { height: 100%; border-radius: var(--r-control); transform-origin: left; }
+  .meter.skill .say, .meter.skill .val { color: var(--pos); }
+  .meter.skill .fill { background: var(--pos); }
+  .meter.luck .say, .meter.luck .val { color: var(--fg); }
+  .meter.luck .fill { background: var(--muted); }
+  .caught .fine { margin-top: 8px; }
+  .frame { background: var(--card); border: 1px solid var(--line); border-radius: var(--r-card); padding: 24px; box-shadow: var(--lift); }
+
+  /* one test run: years, result, histogram, money */
+  .run-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .beat { font: 600 24px/1.25 var(--sans); margin-top: 8px; }
+  .beat b { font-weight: 700; }
+  .cap { margin-top: 4px; }
+  .hist { width: 100%; height: 220px; display: block; margin-top: 8px; }
+  .money { margin-top: 8px; display: flex; flex-wrap: wrap; gap: 4px 12px; align-items: baseline; }
+  .money b { font-weight: 600; }
+  .verdict { display: inline-block; padding: 2px 12px; border-radius: 999px; background: var(--soft); font-size: 13px; font-weight: 600; }
+  .verdict.edge { color: var(--pos); }
+  .verdict.luck { color: var(--muted); }
+  .panel.none { display: flex; flex-direction: column; }
+  .panel.none .say { flex: 1; display: flex; align-items: center; justify-content: center; text-align: center; color: var(--muted);
+                     max-width: 36ch; margin: 24px auto; font-size: 15px; }
+
+  .stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin: 32px 0 64px; }
+  .hero + .stats { margin-top: 64px; }
+  .stat { border-top: 1px solid var(--line); padding-top: 12px; }
+  .stat .v { font: 700 36px/1.2 var(--sans); letter-spacing: -.01em; }
+  .stat .l { color: var(--muted); font-size: 13px; margin-top: 4px; }
+
+  /* how it works */
+  .steps { list-style: none; display: grid; grid-template-columns: repeat(3, 1fr); gap: 32px; margin-top: 32px; }
+  .steps li { display: grid; grid-template-columns: 40px 1fr; gap: 12px; align-items: start; font-size: 18px; line-height: 1.45; }
+  .steps .n { display: grid; place-items: center; width: 40px; height: 40px; border-radius: 50%; border: 1px solid var(--bar);
+              font: 600 15px var(--sans); color: var(--muted); font-variant-numeric: tabular-nums; }
+  .claim { font-size: 18px; max-width: 60ch; margin-top: 48px; }
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 24px; }
+  .chip { font: 500 15px var(--sans); padding: 8px 16px; border-radius: 999px; border: 1px solid var(--bar);
+          background: transparent; color: var(--muted); cursor: pointer; min-height: 44px; }
+  .chip:hover { color: var(--fg); }
+  .chip[aria-pressed="true"] { background: var(--soft); border-color: var(--muted); color: var(--fg); }
+  .race { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-top: 24px; }
+  .bar-cta { display: flex; justify-content: space-between; align-items: center; gap: 16px; flex-wrap: wrap;
+             margin-top: 32px; padding: 16px 24px; background: var(--card); border: 1px solid var(--line);
+             border-radius: var(--r-card); }
+  .fine { color: var(--muted); font-size: 13px; margin-top: 16px; }
+
+  /* price */
+  .sec-head { display: flex; justify-content: space-between; align-items: flex-end; gap: 24px; flex-wrap: wrap; }
+  .sec-head .aside { color: var(--muted); font-size: 13px; max-width: 42ch; text-wrap: balance; }
+  .trial { display: flex; justify-content: space-between; align-items: center; gap: 16px; flex-wrap: wrap;
+           margin-top: 32px; padding: 24px; border-radius: var(--r-card); border: 1px solid var(--accent); background: var(--card); }
+  .trial p { font-size: 18px; font-weight: 600; }
+  .trial .small { font-size: 13px; font-weight: 400; color: var(--muted); margin-top: 4px; }
+  .trial-form { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+  .trial-form label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+  .trial-form input { min-height: 48px; min-width: 0; width: 280px; padding: 0 16px; border-radius: var(--r-control);
+                      border: 1px solid var(--bar); background: var(--bg); color: var(--fg); font: 400 15px var(--sans); }
+  .trial-form input::placeholder { color: var(--muted); }
+  .trial-form input:focus { outline: 2px solid var(--accent); outline-offset: 0; border-color: var(--accent); }
+  .plans { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-top: 32px; }
+  .plan { position: relative; display: flex; flex-direction: column; background: var(--card); border: 1px solid var(--line);
+          border-radius: var(--r-card); padding: 24px; box-shadow: var(--lift); }
+  .plan.best { background: var(--soft); border-color: var(--accent); }
+  .plan .badge { position: absolute; top: -12px; left: 24px; padding: 2px 12px; border-radius: 999px; font-size: 13px;
+                 background: var(--card); border: 1px solid var(--accent); color: var(--accent); font-weight: 600; }
+  .plan h3 { font: 600 13px/1.4 var(--sans); color: var(--muted); }
+  .plan .amt { font: 700 36px/1.1 var(--sans); letter-spacing: -.01em; margin: 8px 0 4px; }
+  .plan .amt small { font: 400 15px var(--sans); color: var(--muted); letter-spacing: 0; }
+  .plan .sub { color: var(--muted); font-size: 15px; min-height: 48px; }
+  .plan .btn { margin-top: 24px; width: 100%; }
+  .price-fine { margin-top: 24px; padding-top: 16px; border-top: 1px solid var(--line); }
+
+  /* what's inside */
+  .grid3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-top: 32px; }
+  .tile { background: var(--card); border: 1px solid var(--line); border-radius: var(--r-card); padding: 24px; box-shadow: var(--lift); }
+  .tile:hover { border-color: var(--bar); }
+  .tile .icon { display: block; color: var(--fg); margin-bottom: 16px; }
+  .tile p { color: var(--muted); margin-top: 8px; }
+  .shots { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; margin-top: 48px; }
+  figure { margin: 0; }
+  figcaption { padding: 12px 4px 0; color: var(--muted); font-size: 13px; }
+  /* a slot waiting for a screenshot of the desktop window: a quiet sketch of the window, labelled */
+  .todo { aspect-ratio: 16 / 10; position: relative; display: grid; grid-template-columns: 22% 1fr; background: var(--card); }
+  .todo .side { border-right: 1px solid var(--line); padding: 16px 12px; display: grid; gap: 8px; align-content: start; }
+  .todo .main { padding: 16px; display: grid; gap: 8px; align-content: start; }
+  .todo i { display: block; height: 8px; border-radius: 4px; background: var(--soft); }
+  .todo .main i:nth-child(1) { width: 40%; height: 12px; }
+  .todo .main i:nth-child(2) { height: 64px; border-radius: var(--r-control); margin-bottom: 8px; }
+  .todo .main i:nth-child(n+3) { width: 92%; }
+  .todo .main i:nth-child(odd) { width: 78%; }
+  .todo .side i:nth-child(odd) { width: 70%; }
+  .todo span { position: absolute; left: 61%; top: 74%; transform: translate(-50%, -50%); padding: 4px 12px; border-radius: 999px;
+               background: var(--card); border: 1px solid var(--line); color: var(--muted); font-size: 13px; white-space: nowrap; }
+
+  /* questions */
+  .two { display: grid; grid-template-columns: 1fr 1.4fr; gap: 48px; margin-top: 32px; align-items: start; }
+  .needs { list-style: none; display: grid; align-content: start; margin-top: 8px; }
+  .needs li { padding: 16px 0; border-bottom: 1px solid var(--line); }
+  .needs li b { font-weight: 600; }
+  details { border-bottom: 1px solid var(--line); }
+  summary { cursor: pointer; padding: 12px 0; min-height: 48px; font-weight: 600; list-style: none; display: flex;
+            justify-content: space-between; align-items: center; gap: 16px; }
+  summary::-webkit-details-marker { display: none; }
+  summary::after { content: "+"; color: var(--muted); font-size: 18px; font-weight: 400; line-height: 1; }
+  details[open] summary::after { transform: rotate(45deg); }
+  details p { color: var(--muted); padding-bottom: 16px; max-width: 64ch; }
+  .still { margin-top: 24px; color: var(--muted); }
+
+  /* closing */
+  .closing { text-align: center; padding: 64px 0; }
+  .closing h2 { margin: 0 auto; }
+  .closing .lead { margin: 16px auto 0; }
+  .closing .cta { justify-content: center; }
+  .closing .cta .note { text-align: center; }
+
+  footer { border-top: 1px solid var(--line); padding: 24px 0 48px; color: var(--muted); font-size: 13px; }
+  .foot-top { display: flex; justify-content: space-between; align-items: center; gap: 8px 24px; flex-wrap: wrap; }
+  .foot-brand { display: inline-flex; align-items: center; gap: 8px; }
+  footer .links { display: flex; flex-wrap: wrap; gap: 0 24px; align-items: center; }
+  footer a { color: var(--muted); text-decoration: none; display: inline-flex; align-items: center; justify-content: center; min-height: 44px; min-width: 44px; }
+  footer a:hover { color: var(--fg); text-decoration: underline; }
+  footer .disc { max-width: 72ch; margin-top: 16px; }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .meter .fill { animation: grow .6s cubic-bezier(.2, .7, .2, 1) both; }
+    .meter + .meter .fill { animation-delay: .15s; }
+    @keyframes grow { from { transform: scaleX(0); } }
+    .btn, .chip, .tile, nav.main a, .menu-btn, .sheet a { transition: background-color .15s, border-color .15s, color .15s, filter .15s; }
+    .head-trial { transition: opacity .15s, visibility .15s; }
+    summary::after { transition: transform .15s; }
+  }
+  @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+
+  /* tablets: the menu folds into a sheet */
+  @media (max-width: 960px) {
+    .hero, .two { grid-template-columns: 1fr; gap: 32px; }
+    .grid3 { grid-template-columns: 1fr 1fr; }
+    nav.main { display: none; }
+    .menu-btn { display: inline-flex; align-items: center; justify-content: center; }
+    .head-trial { display: none; }
+    header.past-hero .head-trial { display: inline-flex; margin-left: auto; }
+    header.past-hero .menu-btn { margin-left: 0; }
+    .plan { padding: 24px 16px; }
+  }
+  /* one plan per row: the yearly plan comes first */
+  @media (max-width: 720px) {
+    .plans { grid-template-columns: 1fr; }
+    .plan { padding: 24px; }
+    .plan.best { order: -1; margin-top: 12px; }
+    .steps { grid-template-columns: 1fr; }
+  }
+  /* phones */
+  @media (max-width: 640px) {
+    .wrap { padding: 0 16px; }
+    section { padding: 48px 0; }
+    h1 { font-size: 36px; } h2 { font-size: 28px; }
+    header .wrap { height: 56px; gap: 8px; }
+    .hero { padding: 32px 0 48px; }
+    .hero + .stats { margin-top: 48px; }
+    .stats { margin-bottom: 48px; }
+    .stats { grid-template-columns: 1fr; gap: 16px; }
+    .stat .v { font-size: 24px; }
+    .race, .grid3, .shots { grid-template-columns: 1fr; }
+    .hist { height: 160px; }
+    .window .body, .frame { padding: 16px; }
+    .cta .btn { width: 100%; }
+    .trial { padding: 16px; }
+    .trial-form, .trial-form input, .trial .btn, .bar-cta .btn { width: 100%; }
+    .plan .sub { min-height: 0; }
+    .claim { margin-top: 32px; }
+    .closing { padding: 48px 0; }
+  }
+  @media (max-width: 420px) {
+    header.past-hero .logo .word { display: none; }
+  }
+  @media (max-width: 360px) {
+    h1 { font-size: 32px; } h2 { font-size: 24px; }
+    .plan .amt { font-size: 32px; }
+    .todo span { font-size: 13px; padding: 2px 8px; }
+  }
+</style>
+</head>
+<body>
+
+<header id="top-bar">
+  <div class="wrap">
+    <a class="logo" href="#" aria-label="NADNAPS home">
+      <svg class="mark" width="28" height="28" viewBox="0 0 256 256" aria-hidden="true"><rect class="tile-bg" x="8" y="8" width="240" height="240" rx="56"/><path class="l1" d="M36 150 C76 150 88 70 128 80 S184 140 220 58" stroke-width="30" fill="none" stroke-linecap="round"/><path class="l2" d="M36 196 C84 192 98 136 140 140 S192 172 220 124" stroke-width="26" fill="none" stroke-linecap="round"/><path class="l3" d="M36 234 C96 230 116 196 156 196 S200 206 220 188" stroke-width="22" fill="none" stroke-linecap="round"/></svg>
+      <span class="word">NADNAPS</span>
+    </a>
+    <nav class="main" aria-label="Main">
+      <a href="#how">How it works</a><a href="#price">Price</a><a href="#inside">What's inside</a><a href="#faq">Questions</a>
+    </nav>
+    <a class="btn quiet head-trial" data-checkout="trial" href="#trial" tabindex="-1" aria-hidden="true">Start free trial</a>
+    <button class="menu-btn" type="button" aria-expanded="false" aria-controls="sheet">Menu</button>
+    <nav class="sheet" id="sheet" aria-label="Menu" hidden>
+      <a href="#how">How it works</a><a href="#price">Price</a><a href="#inside">What's inside</a><a href="#faq">Questions</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+<div class="wrap">
+  <div class="hero" id="hero">
+    <div>
+      <p class="label kicker">Desktop app for Windows 11 and Linux</p>
+      <h1>Test your trading rule <em>before you risk money.</em></h1>
+      <p class="lead">NADNAPS tests your rule on Indian stocks since 2010, after costs, against <b>1,000 random portfolios</b>.
+        Other apps show you a backtest. NADNAPS shows you if it beats luck.</p>
+      <form class="trial-form cta" action="#trial" novalidate>
+        <label for="hero-email">Your email</label>
+        <input id="hero-email" type="email" name="email" autocomplete="email" placeholder="you@example.com" required>
+        <button class="btn" type="submit">Start 7-day free trial</button>
+        <span class="note">No card needed. We email your key.</span>
+      </form>
+    </div>
+    <figure class="window caught">
+      <figcaption class="bar">Caught by NADNAPS: a rule that only looked good</figcaption>
+      <div class="body">
+        <p class="label rule">{{HI52_TITLE}}</p>
+        <div class="meter skill">
+          <div class="when">On the years it was built on</div>
+          <div class="row"><span class="say">Looked like skill</span><span class="val num">{{BUILT_BEAT}}</span></div>
+          <div class="track"><div class="fill" style="width: {{BUILT_BEAT}}"></div></div>
+        </div>
+        <div class="meter luck">
+          <div class="when">On years it never saw</div>
+          <div class="row"><span class="say">Was luck</span><span class="val num">{{UNSEEN_BEAT}}</span></div>
+          <div class="track"><div class="fill" style="width: {{UNSEEN_BEAT}}"></div></div>
+        </div>
+        <p class="fine">Share of 1,000 random portfolios it beat, after costs.</p>
+      </div>
+    </figure>
+  </div>
+
+</div>
+
+<section id="how">
+  <div class="wrap">
+    <h2>How it works</h2>
+    <ol class="steps">
+      <li><span class="n">1</span>Pick a rule from menus or 66 ready-made ones.</li>
+      <li><span class="n">2</span>It races 1,000 random portfolios with the same stocks, exits and costs.</li>
+      <li><span class="n">3</span>Then it is tested on years it never saw, and you get one plain answer.</li>
+    </ol>
+    <p class="claim">We tested 4 well-known rules. 3 lost to random picks on the years they were built on.
+      The 4th looked great, then lost on years it never saw.</p>
+    <div class="chips" role="group" aria-label="Pick a rule">
+      <button class="chip" type="button" data-rule="hi52" aria-pressed="true">Near the 52-week high</button>
+      <button class="chip" type="button" data-rule="turtle" aria-pressed="false">Turtle breakout</button>
+      <button class="chip" type="button" data-rule="rsi2" aria-pressed="false">RSI(2) dip buying</button>
+      <button class="chip" type="button" data-rule="mastack" aria-pressed="false">Moving-average stack</button>
+    </div>
+    <div class="race" aria-live="polite">
+      <div class="frame panel" id="built"></div>
+      <div class="frame panel" id="unseen"></div>
+    </div>
+    <div class="bar-cta">
+      <span>Test your own rule the same way.</span>
+      <a class="btn" data-checkout="trial" href="#trial">Start 7-day free trial</a>
+    </div>
+    <p class="fine">Results of rules tested in NADNAPS: 2012 to 2017 and 2018 to 2021, after trading costs, ₹1 lakh at the start.
+      Past results do not predict future returns.</p>
+  </div>
+</section>
+
+<section id="price">
+  <div class="wrap">
+    <div class="sec-head">
+      <div>
+        <h2>Price</h2>
+        <p class="lead">Every plan has the whole app.</p>
+      </div>
+      <p class="aside">Research and education tool. Not investment advice. Not registered with SEBI.</p>
+    </div>
+    <div class="trial" id="trial">
+      <div>
+        <p>Try everything free for 7 days.</p>
+        <p class="small">No card needed. We email your key.</p>
+      </div>
+      <form class="trial-form" id="trial-form" action="#trial" novalidate>
+        <label for="trial-email">Your email</label>
+        <input id="trial-email" type="email" name="email" autocomplete="email" placeholder="you@example.com" required>
+        <button class="btn quiet" type="submit">Start 7-day free trial</button>
+      </form>
+    </div>
+    <div class="plans">
+      <div class="plan" id="buy-monthly">
+        <h3>Monthly</h3>
+        <div class="amt num">₹799 <small>a month</small></div>
+        <p class="sub">Cancel any time.</p>
+        <a class="btn quiet" data-checkout="monthly" href="#buy-monthly">Get monthly</a>
+      </div>
+      <div class="plan best" id="buy-yearly">
+        <span class="badge">Best value</span>
+        <h3>Yearly</h3>
+        <div class="amt num">₹6,999 <small>a year</small></div>
+        <p class="sub">₹583 a month, billed yearly. 3 months free.</p>
+        <a class="btn" data-checkout="yearly" href="#buy-yearly">Get yearly</a>
+      </div>
+      <div class="plan" id="buy-lifetime">
+        <h3>Lifetime</h3>
+        <div class="amt num">₹14,999 <small>once</small></div>
+        <p class="sub">Pay once. First 100 buyers only.</p>
+        <a class="btn quiet" data-checkout="lifetime" href="#buy-lifetime">Get lifetime</a>
+      </div>
+    </div>
+    <p class="fine price-fine">One key, two computers. 7-day <a href="legal/refunds.html">refund</a>, no questions.<br>
+      Secure payment by [payment provider].</p>
+  </div>
+</section>
+
+<section id="inside">
+  <div class="wrap">
+    <h2>What's inside</h2>
+    <p class="lead">One desktop app. Your lists, rules and trades stay on your computer.</p>
+    <div class="grid3">
+      <div class="tile">
+        <svg class="icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 20h18"/><path d="M4 16l5-5 4 3 7-8"/></svg>
+        <h3>Lists and charts</h3>
+        <p>Top 300, 100 and 50 by turnover, index lists and your own. Each company has a chart with its averages, entry and exit days and volume.</p>
+      </div>
+      <div class="tile">
+        <svg class="icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h9M17 6h3M4 12h3M11 12h9M4 18h11M19 18h1"/><circle cx="15" cy="6" r="2"/><circle cx="9" cy="12" r="2"/><circle cx="17" cy="18" r="2"/></svg>
+        <h3>Rules</h3>
+        <p>Pick conditions from plain menus, or start from one of 66 ready-made rules. Write it as text if you prefer.</p>
+      </div>
+      <div class="tile">
+        <svg class="icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 20v-5M9 20v-9M13 20V5M17 20v-8M21 20v-3M3 20h19"/></svg>
+        <h3>Tests against random portfolios</h3>
+        <p>1,000 random portfolios with the same exits, sizing and costs. Every rule you test is counted, so you see the chance your best result is luck alone.</p>
+      </div>
+      <div class="tile">
+        <svg class="icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><path d="M9 8h6M9 12h6M9 16h3"/></svg>
+        <h3>Costs</h3>
+        <p>Every charge you pay (STT, stamp duty, GST and more), at your broker's rates.</p>
+      </div>
+      <div class="tile">
+        <svg class="icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/></svg>
+        <h3>Your trades</h3>
+        <p>Record your trades, see profit after charges by financial year, and whether you followed your rule's exit. Export to Excel.</p>
+      </div>
+      <div class="tile">
+        <svg class="icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>
+        <h3>Daily and private</h3>
+        <p>A short update every evening, by itself. No account and no cloud copy of your lists, rules or trades.</p>
+      </div>
+    </div>
+    <div class="shots" hidden>
+      <figure><div class="window"><div class="bar">Skill or luck report</div><div class="todo" role="img" aria-label="Screenshot to come"><div class="side"><i></i><i></i><i></i><i></i><i></i></div><div class="main"><i></i><i></i><i></i><i></i><i></i></div><span>Needs new screenshot</span></div></div><figcaption>The skill or luck report: the answer you buy NADNAPS for.</figcaption></figure>
+      <figure><div class="window"><div class="bar">Lists</div><div class="todo" role="img" aria-label="Screenshot to come"><div class="side"><i></i><i></i><i></i><i></i><i></i></div><div class="main"><i></i><i></i><i></i><i></i><i></i></div><span>Needs new screenshot</span></div></div><figcaption>Your lists with today's entry and exit conditions.</figcaption></figure>
+      <figure><div class="window"><div class="bar">Chart</div><div class="todo" role="img" aria-label="Screenshot to come"><div class="side"><i></i><i></i><i></i><i></i><i></i></div><div class="main"><i></i><i></i><i></i><i></i><i></i></div><span>Needs new screenshot</span></div></div><figcaption>A chart and the key numbers for every company.</figcaption></figure>
+      <figure><div class="window"><div class="bar">My trades</div><div class="todo" role="img" aria-label="Screenshot to come"><div class="side"><i></i><i></i><i></i><i></i><i></i></div><div class="main"><i></i><i></i><i></i><i></i><i></i></div><span>Needs new screenshot</span></div></div><figcaption>Your trades, profit after charges, and each exit condition watched for you.</figcaption></figure>
+    </div>
+  </div>
+</section>
+
+<section id="faq">
+  <div class="wrap">
+    <h2>Questions</h2>
+    <div class="two">
+      <div>
+        <p class="label">What you need</p>
+        <ul class="needs">
+          <li><b>Windows 11 or Linux</b><br><span class="muted">Most laptops from the last few years: 4 GB of memory (8 GB is smoother), 8 GB of free disk for the first setup, about 3 GB after it.</span></li>
+          <li><b>One-step install</b><br><span class="muted">Everything included. Nothing else to set up.</span></li>
+          <li><b>Ready in about 10 minutes</b><br><span class="muted">The full history since 2010 fills in by itself after that.</span></li>
+        </ul>
+      </div>
+      <div>
+        <details><summary>Does it need my broker login?</summary><p>No. It never places orders and never asks for your broker login. Your money stays with your broker.</p></details>
+        <details><summary>Is it investment advice?</summary><p>No. It's a research tool. It shows when a rule's conditions are met; the decisions are yours.</p></details>
+        <details><summary>Do I need to code?</summary><p>No. Pick conditions from plain menus, or start from one of 66 ready-made rules. You can also write them as text.</p></details>
+        <details><summary>Does it work offline?</summary><p>Yes, with the data it has. If your computer was off in the evening, it catches up the next time you open it.</p></details>
+        <details><summary>Is my data private?</summary><p>Yes. Your lists, rules and trades stay on your computer.</p></details>
+        <details><summary>One computer or more?</summary><p>One key, two computers. New computer? Write to us and we move your key.</p></details>
+        <details><summary>What happens after the trial?</summary><p>Pick a plan and enter your new key. Your lists, rules and trades stay as they are.</p></details>
+        <details><summary>Can I get a refund?</summary><p>Yes. Write to us within 7 days of buying and we refund the full amount. No questions asked.</p></details>
+        <p class="still">Still have a question? <a href="mailto:hello@nadnaps.in">hello@nadnaps.in</a></p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="closing" id="start">
+  <div class="wrap">
+    <h2>Find out if your rule is skill or luck.</h2>
+    <p class="lead">Try everything free for 7 days.</p>
+    <form class="trial-form cta" action="#trial" novalidate>
+      <label for="close-email">Your email</label>
+      <input id="close-email" type="email" name="email" autocomplete="email" placeholder="you@example.com" required>
+      <button class="btn" type="submit">Start 7-day free trial</button>
+      <span class="note">No card needed. We email your key.</span>
+    </form>
+  </div>
+</section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <div class="foot-top">
+      <span class="foot-brand"><svg class="mark" width="20" height="20" viewBox="0 0 256 256" aria-hidden="true"><rect class="tile-bg" x="8" y="8" width="240" height="240" rx="56"/><path class="l1" d="M36 150 C76 150 88 70 128 80 S184 140 220 58" stroke-width="30" fill="none" stroke-linecap="round"/><path class="l2" d="M36 196 C84 192 98 136 140 140 S192 172 220 124" stroke-width="26" fill="none" stroke-linecap="round"/><path class="l3" d="M36 234 C96 230 116 196 156 196 S200 206 220 188" stroke-width="22" fill="none" stroke-linecap="round"/></svg>© <span class="year">2026</span> NADNAPS<script>document.currentScript.previousElementSibling.textContent = new Date().getFullYear();</script></span>
+      <nav class="links" aria-label="Site">
+        <a href="legal/terms.html">Terms</a><a href="legal/refunds.html">Refunds</a><a href="legal/privacy.html">Privacy</a><a href="legal/disclaimer.html">Disclaimer</a><a href="mailto:hello@nadnaps.in">Contact</a><a href="https://x.com/nadnapsapp">@nadnapsapp on X</a>
+      </nav>
+    </div>
+    <p class="disc">Research and education tool. Information only, not investment advice. NADNAPS gives no buy or sell recommendations;
+      past results do not predict future returns. Nifty is a trademark of its owner; NADNAPS is not
+      affiliated with it. NADNAPS is not registered with SEBI as an investment adviser or
+      research analyst.</p>
+  </div>
+</footer>
+
+<script>
+/* Checkout: the ONE place the payment and trial links live. Until checkout is built these are page anchors; drop the
+   provider's payment links in here (and a trial form address in trialPost) and every button follows. */
+const MAIL = "hello@nadnaps.in";
+const mail = (subject, body) => "mailto:" + MAIL + "?subject=" + encodeURIComponent(subject) + "&body=" + encodeURIComponent(body);
+const CHECKOUT = {
+  trial: "#trial",
+  monthly: mail("NADNAPS monthly plan", "I'd like the monthly plan (₹799 a month).\n\nMy computer: Windows 11 / Linux\n"),
+  yearly: mail("NADNAPS yearly plan", "I'd like the yearly plan (₹6,999 a year).\n\nMy computer: Windows 11 / Linux\n"),
+  lifetime: mail("NADNAPS lifetime plan", "I'd like the lifetime plan (₹14,999 once).\n\nMy computer: Windows 11 / Linux\n"),
+  trialPost: null,              // until checkout is built: the trial form and the plans open an email to us
+};
+document.querySelectorAll("[data-checkout]").forEach(a => { a.href = CHECKOUT[a.dataset.checkout]; });
+document.querySelectorAll(".trial-form").forEach(f => f.addEventListener("submit", e => {
+  if (CHECKOUT.trialPost) { e.target.action = CHECKOUT.trialPost; e.target.method = "post"; return; }
+  e.preventDefault();
+  const input = f.querySelector("input[type=email]"), note = f.querySelector(".note");
+  if (!input.checkValidity() || !input.value) { input.focus(); input.reportValidity(); return; }
+  location.href = mail("NADNAPS 7-day free trial", "Please send my free trial key to " + input.value + ".\n\nMy computer: Windows 11 / Linux\n");
+  if (note) note.textContent = "Your email app opened. Send the message and we'll email your key.";
+}));
+
+/* Header: a quiet trial button once the hero is out of view; on narrow screens a Menu sheet. */
+const bar = document.getElementById("top-bar"), headTrial = bar.querySelector(".head-trial");
+const menuBtn = bar.querySelector(".menu-btn"), sheet = document.getElementById("sheet");
+new IntersectionObserver(([e]) => {
+  const past = !e.isIntersecting;
+  bar.classList.toggle("past-hero", past);
+  headTrial.tabIndex = past ? 0 : -1;
+  headTrial.setAttribute("aria-hidden", past ? "false" : "true");
+}, { rootMargin: "-64px 0px 0px 0px" }).observe(document.getElementById("hero"));
+function setMenu(open, focusBack) {
+  sheet.hidden = !open;
+  menuBtn.setAttribute("aria-expanded", open);
+  if (open) sheet.querySelector("a").focus();
+  else if (focusBack) menuBtn.focus();
+}
+menuBtn.addEventListener("click", () => setMenu(sheet.hidden));
+sheet.addEventListener("click", e => { if (e.target.closest("a")) setMenu(false); });
+document.addEventListener("keydown", e => { if (e.key === "Escape" && !sheet.hidden) setMenu(false, true); });
+document.addEventListener("click", e => { if (!sheet.hidden && !sheet.contains(e.target) && !menuBtn.contains(e.target)) setMenu(false); });
+addEventListener("resize", () => { if (!sheet.hidden && getComputedStyle(menuBtn).display === "none") setMenu(false); });
+
+/* The race: each rule's saved test results (race.json, from NADNAPS's own reports), drawn as a histogram of what
+   ₹1 lakh became in 1,000 random portfolios, with the rule's own result marked. */
+const RACE = /*RACE*/null;
+const $ = id => document.getElementById(id);
+const css = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+const rupees = v => "₹" + Math.round(v * 1000).toLocaleString("en-IN");
+const pct = x => (x * 100).toFixed(1) + "%";
+const lakh = v => "₹" + String(+(v / 100).toFixed(2)) + "L";
+const motion = matchMedia("(prefers-reduced-motion: no-preference)");
+const lastX = {};                       // marker position per chart, so it eases from where it was
+
+/* x range = 1st to 99th percentile of the random portfolios (the few beyond pile into the end bars), stretched to
+   take in ₹1 lakh when that is close, and always the rule's own result. */
+function scale(act) {
+  const s = act.random.slice().sort((a, b) => a - b), q = p => s[Math.round(p * (s.length - 1))];
+  let lo = q(0.01), hi = q(0.99);
+  if (lo > 100 && lo - 100 < 0.35 * (hi - lo)) lo = 100;
+  lo = Math.min(lo, act.end); hi = Math.max(hi, act.end);
+  const pad = (hi - lo) * 0.02;
+  return [lo - pad, hi + pad];
+}
+function ticks(lo, hi) {
+  for (const s of [1, 2, 2.5, 5, 10, 20, 25, 50, 100, 200, 250, 500]) {
+    const a = Math.ceil(lo / s), b = Math.floor(hi / s);
+    if (b - a + 1 <= 4) { const t = []; for (let k = a; k <= b; k++) t.push(k * s); return t; }
+  }
+  return [];
+}
+function draw(canvas, act, key, animate) {
+  const dpr = window.devicePixelRatio || 1, w = canvas.clientWidth, h = canvas.clientHeight;
+  canvas.width = w * dpr; canvas.height = h * dpr;
+  const c = canvas.getContext("2d");
+  const [lo, hi] = scale(act), B = 32, step = (hi - lo) / B, n = new Array(B).fill(0);
+  act.random.forEach(v => n[Math.max(0, Math.min(B - 1, Math.floor((v - lo) / step)))]++);
+  const top = Math.max(...n), X = v => (v - lo) / (hi - lo) * w, base = h - 24, bw = w / B;
+  const col = { beat: css("--bar"), rest: css("--soft"), fg: css("--fg"), muted: css("--muted") };
+  const font = "13px Inter, system-ui, sans-serif";
+  const money = 100 > lo && 100 < hi ? Math.round(X(100)) + 0.5 : null;
+  c.font = font; const twMoney = c.measureText("Money back").width;
+  c.font = "600 " + font; const twRule = c.measureText("This rule").width;
+  /* Labels sit in a strip above the bars, each on the side away from the other line. When the lines are too close
+     for that (one near the edge), the labels take two rows and both lines start below them, so nothing crosses. */
+  function labels(mx) {
+    const fit = (x, tw, right) => (right && x + 6 + tw > w) ? false : (!right && x - 6 - tw < 0) ? true : right;
+    if (money === null) return { rule: { right: fit(mx, twRule, mx < w * 0.7), y: 12 }, lineTop: 18 };
+    const m = { right: fit(money, twMoney, money > mx), y: 12 }, r = { right: fit(mx, twRule, mx >= money), y: 12 };
+    const span = (x, tw, right) => right ? [x, x + 6 + tw] : [x - 6 - tw, x];
+    const [a0, a1] = span(money, twMoney, m.right), [b0, b1] = span(mx, twRule, r.right);
+    if (a1 + 8 > b0 && b1 + 8 > a0) { r.y = 30; return { money: m, rule: r, lineTop: 36, two: true }; }
+    return { money: m, rule: r, lineTop: 18 };
+  }
+  const to = X(act.end), from = key in lastX ? lastX[key] : to;
+  const room = base - (labels(to).two ? 40 : 24);
+  lastX[key] = to;
+  const t0 = performance.now(), dur = animate && motion.matches ? 300 : 0;
+  function frame(now) {
+    const p = dur ? Math.min(1, (now - t0) / dur) : 1, e = 1 - Math.pow(1 - p, 3);
+    c.setTransform(dpr, 0, 0, dpr, 0, 0); c.clearRect(0, 0, w, h);
+    n.forEach((k, i) => {
+      if (!k) return;
+      const bh = Math.max(2, (k / top) * room) * e, mid = lo + (i + 0.5) * step;
+      c.fillStyle = mid < act.end ? col.beat : col.rest;
+      c.beginPath(); c.roundRect(i * bw + 1, base - bh, Math.max(1, bw - 2), bh, [2, 2, 0, 0]); c.fill();
+    });
+    c.font = font; c.fillStyle = col.muted; c.textBaseline = "alphabetic";
+    ticks(lo, hi).forEach(v => {
+      const x = X(v); c.textAlign = x < 24 ? "left" : x > w - 24 ? "right" : "center";
+      c.fillText(lakh(v), x, h - 4);
+    });
+    const mx = from + (to - from) * e, L = labels(mx);
+    if (money !== null) {
+      c.strokeStyle = col.muted; c.lineWidth = 1; c.setLineDash([4, 4]);
+      c.beginPath(); c.moveTo(money, L.lineTop); c.lineTo(money, base); c.stroke(); c.setLineDash([]);
+      c.font = font; c.fillStyle = col.muted; c.textAlign = L.money.right ? "left" : "right";
+      c.fillText("Money back", money + (L.money.right ? 6 : -6), L.money.y);
+    }
+    c.strokeStyle = col.fg; c.lineWidth = 2;
+    c.beginPath(); c.moveTo(mx, L.lineTop); c.lineTo(mx, base); c.stroke();
+    c.font = "600 " + font; c.fillStyle = col.fg; c.textAlign = L.rule.right ? "left" : "right";
+    c.fillText("This rule", mx + (L.rule.right ? 6 : -6), L.rule.y);
+    if (p < 1) requestAnimationFrame(frame);
+  }
+  if (dur) requestAnimationFrame(frame); else frame(t0);
+}
+
+function run(el, act, words, key, animate) {
+  const edge = act.beats >= 0.9;
+  el.innerHTML = `<div class="run-head"><span class="label">${words}, ${act.years.replace("-", "–")}</span>
+      <span class="verdict ${edge ? "edge" : "luck"}">${edge ? "Looks like an edge" : "No better than random picks"}</span></div>
+    <p class="beat">It beat <b class="num${edge ? " pos" : ""}">${pct(act.beats)}</b></p>
+    <p class="label cap">of 1,000 random portfolios</p>
+    <canvas class="hist" role="img" aria-label="Histogram of 1,000 random portfolios with this rule's result marked"></canvas>
+    <p class="money"><b class="num">₹1 lakh → ${rupees(act.end)}</b><span class="muted"><span class="num">${act.cagr.toFixed(1)}%</span> a year after costs</span></p>`;
+  draw(el.querySelector("canvas"), act, key, animate);
+}
+
+function panel(el, act, words, key, animate) {
+  if (!act) {
+    el.className = "frame panel none";
+    el.innerHTML = `<div class="run-head"><span class="label">${words}</span></div>
+      <p class="say">Lost to random picks on the years it was built on, so it was never tested further.</p>`;
+    delete lastX[key];
+    return;
+  }
+  el.className = "frame panel";
+  run(el, act, words, key, animate);
+}
+
+function show(rule, animate) {
+  const card = RACE.cards[rule];
+  document.querySelectorAll(".chip").forEach(b => b.setAttribute("aria-pressed", b.dataset.rule === rule));
+  panel($("built"), card.acts.built, "Years it was built on", "built", animate);
+  panel($("unseen"), card.acts.unseen, "Years it never saw", "unseen", animate);
+}
+
+let current = "hi52";
+function render(animate) {
+  show(current, animate);
+}
+document.querySelectorAll(".chip").forEach(b => b.addEventListener("click", () => { current = b.dataset.rule; show(current, true); }));
+let t; addEventListener("resize", () => { clearTimeout(t); t = setTimeout(() => render(false), 150); });
+matchMedia("(prefers-color-scheme: light)").addEventListener("change", () => render(false));
+document.fonts.ready.then(() => render(false));
+render(true);
+</script>
+</body>
+</html>

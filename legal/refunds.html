@@ -3,48 +3,100 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Refunds · NADNAPS</title>
+<title>Refunds | NADNAPS</title>
+<meta name="color-scheme" content="dark light">
+<link rel="icon" href="../img/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../img/apple-touch-icon.png">
 <style>
+  /* The site's own look (the app's palette, nadnaps/style.py): dark by default, light when the computer is light. */
   @font-face { font-family: "Inter"; src: url("../fonts/InterVariable.woff2") format("woff2"); font-weight: 100 900; font-display: swap; }
-  @font-face { font-family: "JetBrains Mono"; src: url("../fonts/JetBrainsMono-Regular.woff2") format("woff2"); font-weight: 400; font-display: swap; }
-  @font-face { font-family: "JetBrains Mono"; src: url("../fonts/JetBrainsMono-Bold.woff2") format("woff2"); font-weight: 700; font-display: swap; }
-  :root { --bg: #050408; --line: #24232A; --fg: #C1BFBE; --hi: #F7F7F5; --muted: #8A8890; --accent: #D97757; --warn: #E0AF68;
-    --sans: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-    --mono: "JetBrains Mono", ui-monospace, Menlo, Consolas, "Liberation Mono", monospace; }
+  :root { --bg: #161616; --card: #1E1E1E; --soft: #2A2A2A; --line: #2A2A2A; --bar: #3A3A3A; --fg: #E4E4E4; --muted: #9A9A9A;
+    --accent: #D97757; --r-control: 6px; --sans: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  @media (prefers-color-scheme: light) {
+    :root { --bg: #FAF9F5; --card: #FFFFFF; --soft: #F0EEE6; --line: #E3E0D6; --bar: #D6D3CA; --fg: #1F1F1F; --muted: #6B6B6B;
+             --accent: #A84F2E; }
+  }
   * { box-sizing: border-box; margin: 0; padding: 0; }
-  body { background: var(--bg); color: var(--fg); font: 400 15px/1.7 var(--mono); -webkit-font-smoothing: antialiased; }
-  main { max-width: 760px; margin: 0 auto; padding: 64px 24px 96px; }
+  body { background: var(--bg); color: var(--fg); font: 400 15px/1.7 var(--sans); -webkit-font-smoothing: antialiased; }
+  .wrap { max-width: 760px; margin: 0 auto; padding: 0 24px; }
+  header { border-bottom: 1px solid var(--line); }
+  header .wrap { display: flex; align-items: center; justify-content: space-between; gap: 16px; height: 64px; }
+  .mark .tile-bg { fill: var(--card); stroke: var(--line); stroke-width: 1px; vector-effect: non-scaling-stroke; }
+  .mark .l1 { stroke: #D97757; } .mark .l2 { stroke: #7AA2F7; } .mark .l3 { stroke: #E0AF68; }
+  @media (prefers-color-scheme: light) { .mark .l1 { stroke: #A84F2E; } .mark .l2 { stroke: #3D59A1; } .mark .l3 { stroke: #8F5E15; } }
+  .back { display: inline-flex; align-items: center; min-height: 44px; padding: 0 16px; border: 1px solid var(--bar);
+          border-radius: var(--r-control); color: var(--fg); text-decoration: none; font-weight: 600; white-space: nowrap; }
+  .back:hover { border-color: var(--muted); }
+  .logo { display: inline-flex; align-items: center; gap: 12px; min-height: 44px; color: var(--fg); text-decoration: none;
+          font-weight: 700; letter-spacing: .12em; }
+  main { padding: 48px 0 64px; }
   a { color: var(--accent); }
-  b, strong { color: var(--hi); }
-  .back { font-size: 13px; color: var(--muted); }
-  h1 { font: 700 clamp(32px, 5vw, 48px)/1.1 var(--sans); color: var(--hi); letter-spacing: -.03em; margin: 24px 0 8px; }
-  h2 { font: 700 20px/1.3 var(--sans); color: var(--hi); margin: 40px 0 12px; }
+  a:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  h1 { font: 700 40px/1.15 var(--sans); letter-spacing: -.015em; margin-bottom: 8px; }
+  h2 { font: 600 20px/1.3 var(--sans); margin: 32px 0 12px; }
   p, li { margin-bottom: 12px; }
   ul { padding-left: 24px; }
-  .date { color: var(--muted); font-size: 13px; }
+  b { font-weight: 600; }
+  .date { color: var(--muted); font-size: 13px; margin-bottom: 24px; }
+  footer { border-top: 1px solid var(--line); padding: 24px 0 48px; color: var(--muted); font-size: 13px; }
+  .foot-top { display: flex; justify-content: space-between; align-items: center; gap: 8px 24px; flex-wrap: wrap; }
+  .foot-brand { display: inline-flex; align-items: center; gap: 8px; }
+  footer .links { display: flex; flex-wrap: wrap; gap: 0 24px; align-items: center; margin: 0; }
+  footer a { color: var(--muted); text-decoration: none; display: inline-flex; align-items: center; justify-content: center; min-height: 44px; min-width: 44px; }
+  footer a:hover { color: var(--fg); text-decoration: underline; }
+  footer a[aria-current] { color: var(--fg); }
+  footer .disc { max-width: 72ch; margin: 16px 0 0; }
+  @media (max-width: 640px) { .wrap { padding: 0 16px; } main { padding: 32px 0 48px; } h1 { font-size: 32px; } }
 </style>
 </head>
 <body>
+<header>
+  <div class="wrap">
+    <a class="logo" href="../" aria-label="NADNAPS home">
+      <svg class="mark" width="28" height="28" viewBox="0 0 256 256" aria-hidden="true"><rect class="tile-bg" x="8" y="8" width="240" height="240" rx="56"/><path class="l1" d="M36 150 C76 150 88 70 128 80 S184 140 220 58" stroke-width="30" fill="none" stroke-linecap="round"/><path class="l2" d="M36 196 C84 192 98 136 140 140 S192 172 220 124" stroke-width="26" fill="none" stroke-linecap="round"/><path class="l3" d="M36 234 C96 230 116 196 156 196 S200 206 220 188" stroke-width="22" fill="none" stroke-linecap="round"/></svg>
+      NADNAPS
+    </a>
+    <a class="back" href="../">Back to the site</a>
+  </div>
+</header>
 <main>
-<a class="back" href="../">← NADNAPS</a>
+<div class="wrap">
 <h1>Refunds</h1>
-<p class="date">Last updated: 9 Dec 2026</p>
+<p class="date">Last updated: 16 Dec 2026</p>
+<h2>Try it first</h2>
+<p>Try everything free for 7 days, with no card needed, so you can see NADNAPS work on your own rules before you
+  pay.</p>
 
-<h2>Within 7 days</h2>
-<p>If NADNAPS isn't right for you, write to us within 7 days of buying and we will refund the full amount to
-  the way you paid. You don't need to give a reason.</p>
+<h2>Within 7 days of buying</h2>
+<p>If NADNAPS isn't right for you, write to us within 7 days of buying any plan (monthly, yearly or lifetime) and we
+  refund the full amount to the way you paid. You don't need to give a reason.</p>
 
 <h2>How to ask</h2>
-<p>Email <a href="mailto:nadnaps.app+support@gmail.com">nadnaps.app+support@gmail.com</a> from the address you bought with, and include your order number or licence key.</p>
+<p>Email <a href="mailto:hello@nadnaps.in">hello@nadnaps.in</a> from the address you bought with, and include your order number or licence key.</p>
 
 <h2>What happens next</h2>
 <ul>
-  <li>We send the refund within 15 working days; your bank may take a few more days to show it.</li>
-  <li>Your licence key stops working, so the app no longer updates its data.</li>
+  <li>We send the refund through [payment provider] within 15 working days; your bank may take a few more days to
+    show it.</li>
+  <li>Your licence key stops working on both computers. Your lists, rules and trades stay on your computer.</li>
+  <li>A renewing plan is stopped, so nothing more is charged.</li>
 </ul>
 
 <h2>Contact</h2>
-<p>NADNAPS, India. Email: <a href="mailto:nadnaps.app+support@gmail.com">nadnaps.app+support@gmail.com</a>.</p>
+<p>NADNAPS, India. Email: <a href="mailto:hello@nadnaps.in">hello@nadnaps.in</a>.</p>
+</div>
 </main>
+<footer>
+  <div class="wrap">
+    <div class="foot-top">
+      <span class="foot-brand"><svg class="mark" width="20" height="20" viewBox="0 0 256 256" aria-hidden="true"><rect class="tile-bg" x="8" y="8" width="240" height="240" rx="56"/><path class="l1" d="M36 150 C76 150 88 70 128 80 S184 140 220 58" stroke-width="30" fill="none" stroke-linecap="round"/><path class="l2" d="M36 196 C84 192 98 136 140 140 S192 172 220 124" stroke-width="26" fill="none" stroke-linecap="round"/><path class="l3" d="M36 234 C96 230 116 196 156 196 S200 206 220 188" stroke-width="22" fill="none" stroke-linecap="round"/></svg>© <span class="year">2026</span> NADNAPS<script>document.currentScript.previousElementSibling.textContent = new Date().getFullYear();</script></span>
+      <nav class="links" aria-label="Site"><a href="terms.html">Terms</a><a href="refunds.html" aria-current="page">Refunds</a><a href="privacy.html">Privacy</a><a href="disclaimer.html">Disclaimer</a><a href="mailto:hello@nadnaps.in">Contact</a><a href="https://x.com/nadnapsapp">@nadnapsapp on X</a></nav>
+    </div>
+    <p class="disc">Research and education tool. Information only, not investment advice. NADNAPS gives no buy or sell recommendations;
+      past results do not predict future returns. Nifty is a trademark of its owner; NADNAPS is not
+      affiliated with it. NADNAPS is not registered with SEBI as an investment adviser or
+      research analyst.</p>
+  </div>
+</footer>
 </body>
 </html>

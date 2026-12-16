@@ -3,787 +3,703 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>NADNAPS · it tells you when you're wrong</title>
-<meta name="description" content="Test trading rules on Indian stocks since 2010 against 1,000 random portfolios, on your own computer. Track your own trades. A terminal app for Linux and Windows 11.">
-<meta property="og:title" content="NADNAPS · it tells you when you're wrong">
-<meta property="og:description" content="Test your trading rule against 1,000 random portfolios before you risk real money. Indian stocks since 2010, on your own computer.">
+<title>NADNAPS: test trading rules on Indian stocks, skill or luck</title>
+<meta name="description" content="Test your trading rule on Indian stocks against 1,000 random portfolios and see if it is skill or luck. A desktop app for Windows 11 and Linux.">
+<link rel="canonical" href="https://nadnaps.in/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="NADNAPS">
+<meta property="og:url" content="https://nadnaps.in/">
+<meta property="og:title" content="NADNAPS: is your trading rule skill or luck?">
+<meta property="og:description" content="Test your trading rule on Indian stocks against 1,000 random portfolios, on years it never saw. A desktop app for Windows 11 and Linux.">
 <meta property="og:image" content="https://nadnaps.in/img/og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Looked like skill. Was luck. The rule Near the 52-week high beat 92.1% of 1,000 random portfolios on the years it was built on, and 25.4% on years it never saw.">
 <meta name="twitter:card" content="summary_large_image">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 256 256'%3E%3Crect x='8' y='8' width='240' height='240' rx='56' fill='%23161616'/%3E%3Cpath d='M36 150 C76 150 88 70 128 80 S184 140 220 58' stroke='%23D97757' stroke-width='30' fill='none' stroke-linecap='round'/%3E%3Cpath d='M36 196 C84 192 98 136 140 140 S192 172 220 124' stroke='%237AA2F7' stroke-width='26' fill='none' stroke-linecap='round'/%3E%3Cpath d='M36 234 C96 230 116 196 156 196 S200 206 220 188' stroke='%23E0AF68' stroke-width='22' fill='none' stroke-linecap='round'/%3E%3C/svg%3E">
+<meta name="twitter:title" content="NADNAPS: is your trading rule skill or luck?">
+<meta name="twitter:description" content="Test your trading rule on Indian stocks against 1,000 random portfolios, on years it never saw. A desktop app for Windows 11 and Linux.">
+<meta name="theme-color" content="#161616" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#FAF9F5" media="(prefers-color-scheme: light)">
+<meta name="color-scheme" content="dark light">
+<link rel="icon" href="img/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="img/apple-touch-icon.png">
 <link rel="preload" href="fonts/InterVariable.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="preload" href="fonts/JetBrainsMono-Regular.woff2" as="font" type="font/woff2" crossorigin>
 <style>
-  /* Colours: the app's own (nadnaps/style.py, dark): the logo's orange #D97757, blue #7AA2F7 and amber #E0AF68.
-     Redesign (2026-12-07, branch "redesign"): the reference's look (near-black, one orange, huge sans headings, mono
-     text, square corners, flat orange main button and outlined secondary ones). Fonts are bundled (fonts/, SIL OFL):
-     nothing is loaded from another site. */
+  /* Colours, corners, spacing and body size are the app's own (nadnaps/style.py): the page looks like NADNAPS.
+     Dark by default, light when the computer is light, like the app's Auto. Fonts are bundled (fonts/, SIL OFL).
+     Type scale 13 / 15 / 18 / 24 / 36 / 56. Spacing 2 4 8 12 16 24 32 48 64. */
   @font-face { font-family: "Inter"; src: url("fonts/InterVariable.woff2") format("woff2"); font-weight: 100 900; font-display: swap; }
-  @font-face { font-family: "JetBrains Mono"; src: url("fonts/JetBrainsMono-Regular.woff2") format("woff2"); font-weight: 400; font-display: swap; }
-  @font-face { font-family: "JetBrains Mono"; src: url("fonts/JetBrainsMono-Bold.woff2") format("woff2"); font-weight: 700; font-display: swap; }
   :root {
-    --bg: #050408; --panel: #0D0C11; --panel2: #121118; --line: #24232A; --line2: #3A393C;
-    --fg: #C1BFBE; --hi: #F7F7F5; --muted: #8A8890; --accent: #D97757; --on-accent: #18171D;
-    --pos: #9ECE6A; --warn: #E0AF68;
+    --bg: #161616; --card: #1E1E1E; --soft: #2A2A2A; --line: #2A2A2A; --fg: #E4E4E4; --muted: #9A9A9A;
+    --accent: #D97757; --on-accent: #161616; --pos: #9ECE6A; --warn: #E0AF68; --neg: #F7768E; --nifty: #7AA2F7;
+    --bar: #3A3A3A; --r-control: 6px; --r-card: 10px;
     --sans: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-    --mono: "JetBrains Mono", ui-monospace, Menlo, Consolas, "Liberation Mono", monospace;
+    --window-shadow: 0 24px 64px rgba(0,0,0,.35); --lift: none;
+  }
+  @media (prefers-color-scheme: light) {
+    :root { --bg: #FAF9F5; --card: #FFFFFF; --soft: #F0EEE6; --line: #E3E0D6; --fg: #1F1F1F; --muted: #6B6B6B;
+            --accent: #A84F2E; --on-accent: #FFFFFF; --pos: #385F0D; --warn: #8F5E15; --neg: #B8323F; --nifty: #3D59A1;
+            --bar: #D6D3CA;
+            --lift: 0 1px 2px rgba(31,31,31,.04), 0 8px 24px rgba(31,31,31,.04); --window-shadow: var(--lift); }
   }
   * { box-sizing: border-box; margin: 0; padding: 0; }
   html { scroll-behavior: smooth; }
-  body { background: var(--bg); color: var(--fg); font: 400 15px/1.7 var(--mono); -webkit-font-smoothing: antialiased; }
-  a { color: var(--accent); text-decoration: none; }
-  a:hover { text-decoration: underline; }
-  b, strong { color: var(--hi); font-weight: 700; }
-  .wrap { max-width: 1440px; margin: 0 auto; padding: 0 32px; }
-  .label { font: 400 12px/1.4 var(--mono); letter-spacing: .14em; text-transform: uppercase; color: var(--muted); }
-  .label .dot { color: var(--accent); }
+  section, .trial, .plan, #top { scroll-margin-top: 64px; }
+  body { background: var(--bg); color: var(--fg); font: 400 15px/1.6 var(--sans); -webkit-font-smoothing: antialiased;
+         font-feature-settings: "cv11"; }
+  a { color: var(--accent); }
+  .num { font-family: var(--sans); font-variant-numeric: tabular-nums; font-feature-settings: "tnum", "cv11"; }
+  .muted { color: var(--muted); }
+  .pos { color: var(--pos); }
+  .wrap { max-width: 1200px; margin: 0 auto; padding: 0 24px; }
+  section { padding: 64px 0; border-top: 1px solid var(--line); }
+  h1 { font: 700 56px/1.08 var(--sans); letter-spacing: -.02em; text-wrap: balance; }
+  h2 { font: 700 36px/1.15 var(--sans); letter-spacing: -.015em; max-width: 24ch; text-wrap: balance; }
+  h3 { font: 600 18px/1.3 var(--sans); }
+  h1 em { font-style: normal; color: var(--muted); }
+  .lead { font-size: 18px; color: var(--muted); max-width: 56ch; margin-top: 16px; }
+  .lead b { color: var(--fg); font-weight: 600; }
+  .label { font: 600 13px/1.4 var(--sans); color: var(--muted); }
+  .kicker { margin-bottom: 16px; }
 
-  /* header */
-  header { position: absolute; top: 0; left: 0; right: 0; z-index: 10; }
-  header .wrap { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; height: 88px; }
-  .logo { display: inline-flex; align-items: center; gap: 12px; color: var(--hi); font: 700 15px var(--mono);
-          letter-spacing: .16em; }
-  .logo:hover { text-decoration: none; }
-  nav { display: flex; align-items: center; gap: 4px; padding: 4px; border: 1px solid var(--line2);
-        background: rgba(5,4,8,.72); backdrop-filter: blur(6px); }
-  nav a { padding: 6px 12px; border: 1px solid transparent; }
-  nav a:hover { border-color: var(--accent); }
-  .buy-top { justify-self: end; }
-  nav a { color: var(--muted); font-size: 13px; }
-  nav a:hover { color: var(--hi); text-decoration: none; }
+  /* buttons: one main (accent) per view, the rest quiet */
+  .btn { white-space: nowrap; display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 48px; padding: 0 24px;
+         border-radius: var(--r-control); font: 600 15px var(--sans); text-decoration: none; cursor: pointer;
+         border: 1px solid var(--accent); background: var(--accent); color: var(--on-accent); }
+  .btn:hover { filter: brightness(1.08); }
+  .btn.quiet { background: transparent; color: var(--fg); border-color: var(--bar); }
+  .btn.quiet:hover { border-color: var(--muted); filter: none; }
+  .btn:focus-visible, a:focus-visible, button:focus-visible, summary:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 
-  /* buttons: square, flat orange main, outlined secondary */
-  .btn { display: inline-flex; align-items: center; gap: 8px; height: 48px; padding: 0 24px; font: 700 14px var(--mono);
-         letter-spacing: .04em; border: 1px solid var(--accent); background: var(--accent); color: var(--on-accent);
-         cursor: pointer; }
-  .btn:hover { text-decoration: none; filter: brightness(1.08); }
-  nav a.btn { color: var(--on-accent); }
-  .btn.ghost { background: var(--panel); color: var(--fg); border-color: var(--line2); }
-  .btn.ghost:hover { color: var(--hi); border-color: var(--muted); filter: none; }
-  .btn.small { height: 36px; padding: 0 16px; font-size: 12px; }
+  /* logo: tile in the card colour with a hairline, so it reads on both themes */
+  .mark { flex: none; }
+  .mark .tile-bg { fill: var(--card); stroke: var(--line); stroke-width: 1px; vector-effect: non-scaling-stroke; }
+  .mark .l1 { stroke: #D97757; } .mark .l2 { stroke: #7AA2F7; } .mark .l3 { stroke: #E0AF68; }
+  @media (prefers-color-scheme: light) { .mark .l1 { stroke: #A84F2E; } .mark .l2 { stroke: #3D59A1; } .mark .l3 { stroke: #8F5E15; } }
 
-  /* the beam: a low-resolution canvas, dithered, scaled up with hard pixels, fading out downwards */
-  #beam { position: absolute; top: 0; left: 0; width: 100%; height: 100vh; min-height: 720px; max-height: 1100px; z-index: -1; opacity: .55;
-          pointer-events: none; image-rendering: pixelated;
-          -webkit-mask-image: linear-gradient(#000 45%, transparent); mask-image: linear-gradient(#000 45%, transparent); }
-  body { position: relative; }
+  /* header: sticky; a quiet trial button shows once the hero has scrolled away */
+  header { position: sticky; top: 0; z-index: 20; background: color-mix(in srgb, var(--bg) 88%, transparent);
+           backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); border-bottom: 1px solid var(--line); }
+  header .wrap { display: flex; align-items: center; gap: 16px; height: 64px; }
+  .logo { display: inline-flex; align-items: center; gap: 12px; color: var(--fg); text-decoration: none;
+          font: 700 15px var(--sans); letter-spacing: .12em; min-height: 44px; }
+  nav.main { display: flex; gap: 4px; margin-left: auto; }
+  nav.main a { color: var(--muted); text-decoration: none; padding: 8px 12px; border-radius: var(--r-control);
+               white-space: nowrap; display: inline-flex; align-items: center; min-height: 44px; }
+  nav.main a:hover { color: var(--fg); background: var(--soft); }
+  header .btn { min-height: 44px; padding: 0 16px; }
+  .head-trial { visibility: hidden; opacity: 0; }
+  header.past-hero .head-trial { visibility: visible; opacity: 1; }
+  .menu-btn { display: none; margin-left: auto; min-height: 44px; min-width: 64px; padding: 0 16px; border-radius: var(--r-control);
+              background: transparent; color: var(--fg); border: 1px solid var(--bar); font: 600 15px var(--sans); cursor: pointer; }
+  .sheet { position: absolute; top: calc(100% + 8px); right: 16px; left: 16px; padding: 8px; background: var(--card);
+           border: 1px solid var(--line); border-radius: var(--r-card); box-shadow: var(--window-shadow); }
+  .sheet[hidden] { display: none; }
+  .shots[hidden] { display: none; }
+  .sheet a { display: flex; align-items: center; min-height: 48px; padding: 0 16px; border-radius: var(--r-control);
+             color: var(--fg); text-decoration: none; font-size: 15px; }
+  .sheet a:hover { background: var(--soft); }
+
   /* hero */
-  .hero { padding: 168px 0 64px; border-bottom: 1px solid var(--line); }
-  h1 { font: 700 clamp(48px, 8vw, 96px)/1.0 var(--sans); letter-spacing: -.035em; color: var(--hi); margin: 24px 0 32px;
-       max-width: 14ch; }
-  h1 span, h2 span { color: var(--accent); }
-  .lead { max-width: 64ch; font-size: 16px; }
-  .cta { display: flex; flex-wrap: wrap; gap: 16px; margin-top: 48px; align-items: center; }
+  .hero { display: grid; grid-template-columns: 1fr 1.15fr; gap: 48px; align-items: center; padding: 64px 0; }
+  .cta { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 32px; align-items: center; }
+  .cta .note { color: var(--muted); font-size: 13px; width: 100%; }
 
-  /* sections */
-  section { padding: 96px 0; border-bottom: 1px solid var(--line); }
-  h2 { font: 700 clamp(36px, 5.6vw, 72px)/1.04 var(--sans); letter-spacing: -.03em; color: var(--hi); margin: 16px 0 24px;
-       max-width: 18ch; }
-  h3 { font: 600 20px/1.3 var(--sans); color: var(--hi); letter-spacing: -.01em; margin-bottom: 8px; }
-  section .wrap > p { max-width: 68ch; }
+  /* app-window frame: the hero report, the race panels' look and the screenshot slots */
+  .window { background: var(--card); border: 1px solid var(--line); border-radius: var(--r-card); overflow: hidden;
+            box-shadow: var(--window-shadow); }
+  .window .bar { min-height: 32px; display: flex; align-items: center; padding: 4px 16px; line-height: 1.4; background: var(--soft);
+                 border-bottom: 1px solid var(--line); font-size: 13px; color: var(--muted); }
+  .window .body { padding: 24px; }
+  /* hero: one rule, two bars (share of 1,000 random portfolios it beat) */
+  .caught .rule { margin-bottom: 8px; }
+  .meter { padding: 16px 0; }
+  .meter + .meter { border-top: 1px solid var(--line); }
+  .meter .when { font-size: 13px; color: var(--muted); }
+  .meter .row { display: flex; justify-content: space-between; align-items: baseline; gap: 16px; margin-top: 4px; }
+  .meter .say { font: 600 18px/1.3 var(--sans); }
+  .meter .val { font: 700 24px/1.2 var(--sans); }
+  .meter .track { height: 12px; margin-top: 12px; border-radius: var(--r-control); background: var(--soft); overflow: hidden; }
+  .meter .fill { height: 100%; border-radius: var(--r-control); transform-origin: left; }
+  .meter.skill .say, .meter.skill .val { color: var(--pos); }
+  .meter.skill .fill { background: var(--pos); }
+  .meter.luck .say, .meter.luck .val { color: var(--fg); }
+  .meter.luck .fill { background: var(--muted); }
+  .caught .fine { margin-top: 8px; }
+  .frame { background: var(--card); border: 1px solid var(--line); border-radius: var(--r-card); padding: 24px; box-shadow: var(--lift); }
 
-  /* stats strip */
-  .stats { display: grid; grid-template-columns: repeat(4, 1fr); border: 1px solid var(--line2); margin-top: 64px;
-           background: rgba(5,4,8,.45); }
-  .stat { padding: 32px; border-right: 1px solid var(--line); }
-  .stat:last-child { border-right: 0; }
-  .stat .v { font: 700 clamp(36px, 5vw, 64px)/1 var(--sans); color: var(--hi); letter-spacing: -.03em;
-             font-variant-numeric: tabular-nums; }
-  .stat .v.warn { color: var(--accent); }
-  .stat .l { margin-top: 12px; font-size: 13px; color: var(--muted); }
+  /* one test run: years, result, histogram, money */
+  .run-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .beat { font: 600 24px/1.25 var(--sans); margin-top: 8px; }
+  .beat b { font-weight: 700; }
+  .cap { margin-top: 4px; }
+  .hist { width: 100%; height: 220px; display: block; margin-top: 8px; }
+  .money { margin-top: 8px; display: flex; flex-wrap: wrap; gap: 4px 12px; align-items: baseline; }
+  .money b { font-weight: 600; }
+  .verdict { display: inline-block; padding: 2px 12px; border-radius: 999px; background: var(--soft); font-size: 13px; font-weight: 600; }
+  .verdict.edge { color: var(--pos); }
+  .verdict.luck { color: var(--muted); }
+  .panel.none { display: flex; flex-direction: column; }
+  .panel.none .say { flex: 1; display: flex; align-items: center; justify-content: center; text-align: center; color: var(--muted);
+                     max-width: 36ch; margin: 24px auto; font-size: 15px; }
 
-  /* media placeholders (the real screenshots and video are picked later) */
-  .frame { margin-top: 48px; border: 1px solid var(--line2); background: var(--panel); transition: border-color .2s; }
-  .frame:hover { border-color: var(--muted); }
-  .frame .bar { display: flex; gap: 8px; align-items: center; height: 32px; padding: 0 12px; border-bottom: 1px solid var(--line); }
-  .frame .bar i { width: 10px; height: 10px; border-radius: 50%; background: var(--line2); }
-  .frame .bar span { margin-left: 8px; font-size: 12px; color: var(--muted); }
-  .frame video.walk { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; background: #050408; }
-  .ph { position: relative; aspect-ratio: 16 / 9; display: flex; flex-direction: column; justify-content: center;
-        align-items: center; text-align: center; color: var(--muted); font-size: 13px; overflow: hidden; background: var(--panel); }
-  .ph canvas { position: absolute; inset: 0; width: 100%; height: 100%; image-rendering: pixelated; opacity: .9; }
-  .ph > div { position: relative; padding: 8px 16px; background: rgba(5,4,8,.82); border: 1px solid var(--line2); }
-  .ph b { display: block; color: var(--fg); font-size: 14px; margin-bottom: 4px; }
-  .ph.play::before { content: "▶"; position: relative; z-index: 1; background: rgba(5,4,8,.82); display: grid; place-items: center; width: 72px; height: 72px; margin: 0 auto 16px;
-                     border: 1px solid var(--accent); color: var(--accent); font-size: 24px; }
+  .stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin: 32px 0 64px; }
+  .hero + .stats { margin-top: 64px; }
+  .stat { border-top: 1px solid var(--line); padding-top: 12px; }
+  .stat .v { font: 700 36px/1.2 var(--sans); letter-spacing: -.01em; }
+  .stat .l { color: var(--muted); font-size: 13px; margin-top: 4px; }
 
+  /* how it works */
+  .steps { list-style: none; display: grid; grid-template-columns: repeat(3, 1fr); gap: 32px; margin-top: 32px; }
+  .steps li { display: grid; grid-template-columns: 40px 1fr; gap: 12px; align-items: start; font-size: 18px; line-height: 1.45; }
+  .steps .n { display: grid; place-items: center; width: 40px; height: 40px; border-radius: 50%; border: 1px solid var(--bar);
+              font: 600 15px var(--sans); color: var(--muted); font-variant-numeric: tabular-nums; }
+  .claim { font-size: 18px; max-width: 60ch; margin-top: 48px; }
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 24px; }
+  .chip { font: 500 15px var(--sans); padding: 8px 16px; border-radius: 999px; border: 1px solid var(--bar);
+          background: transparent; color: var(--muted); cursor: pointer; min-height: 44px; }
+  .chip:hover { color: var(--fg); }
+  .chip[aria-pressed="true"] { background: var(--soft); border-color: var(--muted); color: var(--fg); }
+  .race { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-top: 24px; }
+  .bar-cta { display: flex; justify-content: space-between; align-items: center; gap: 16px; flex-wrap: wrap;
+             margin-top: 32px; padding: 16px 24px; background: var(--card); border: 1px solid var(--line);
+             border-radius: var(--r-card); }
+  .fine { color: var(--muted); font-size: 13px; margin-top: 16px; }
 
-  [hidden] { display: none !important; }
-  /* the race, driven by scroll: the section pins while you scroll through it; everything is drawn from the scroll position */
-  section.scrolly { padding: 0 0 96px; }
-  .track { position: relative; height: 520vh; }
-  .pin { position: sticky; top: 0; height: 100vh; height: 100svh; display: flex; align-items: center; overflow: hidden; }
-  .sgrid { display: grid; grid-template-columns: minmax(300px, .8fr) 1.2fr; gap: 48px; align-items: center; width: 100%; }
-  .rsteps { display: flex; list-style: none; margin: 24px 0 0; border: 1px solid var(--line); width: max-content; max-width: 100%; }
-  .rsteps li { padding: 6px 12px; font-size: 12px; color: var(--muted); border-right: 1px solid var(--line); transition: background .3s, color .3s; }
-  .rsteps li:last-child { border-right: 0; }
-  .rsteps li.on { color: var(--on-accent); background: var(--accent); font-weight: 700; }
-  .rsteps li.done { color: var(--fg); }
-  .sh { font-size: clamp(32px, 4.2vw, 60px); margin: 24px 0 16px; min-height: 2.1em; max-width: 16ch; transition: opacity .25s; }
-  .sh .num { font-variant-numeric: tabular-nums; }
-  .sp { font-size: 15px; min-height: 3.4em; max-width: 44ch; transition: opacity .25s; }
-  .sp b { color: var(--hi); }
-  .fade { opacity: 0; }
-  .rcards { display: grid; grid-template-columns: 1fr 1fr; margin-top: 24px; border-top: 1px solid var(--line); border-left: 1px solid var(--line); }
-  .rcard { text-align: left; padding: 12px 16px; background: transparent; color: var(--muted); border: 0; cursor: pointer; font: 400 13px/1.4 var(--mono);
-           border-right: 1px solid var(--line); border-bottom: 1px solid var(--line); transition: background .2s, box-shadow .2s, color .2s; }
-  .rcard:hover, .rcard:focus-visible { background: var(--panel); color: var(--hi); outline: none; }
-  .rcard[aria-pressed="true"] { background: var(--panel); color: var(--hi); box-shadow: inset 3px 0 0 var(--accent); }
-  .sstage { perspective: 1200px; }
-  .race3d { position: relative; border: 1px solid var(--line2); background: var(--panel); transform-style: preserve-3d; will-change: transform;
-            box-shadow: 0 40px 80px -30px rgba(0,0,0,.8); }
-  .rhead { display: flex; justify-content: space-between; align-items: center; gap: 16px; padding: 14px 20px; border-bottom: 1px solid var(--line); }
-  #rtitle { font: 600 16px var(--sans); color: var(--hi); }
-  .ryears { font-size: 12px; color: var(--muted); }
-  .rplot { position: relative; }
-  #rcanvas { display: block; width: 100%; height: min(56vh, 460px); }
-  .rtip { position: absolute; pointer-events: none; padding: 6px 10px; font-size: 12px; background: var(--bg); color: var(--hi);
-          border: 1px solid var(--line2); white-space: nowrap; display: none; z-index: 2; }
-  .shint { position: absolute; bottom: 24px; left: 50%; transform: translateX(-50%); font-size: 12px; color: var(--muted); transition: opacity .3s;
-           animation: bob 1.6s ease-in-out infinite; }
-  @keyframes bob { 50% { transform: translate(-50%, 6px); } }
-  .rnote { font-size: 14px; color: var(--muted); }
-  @media (max-width: 900px) {
-    .track { height: 460vh; }
-    .sgrid { grid-template-columns: 1fr; gap: 12px; }
-    .label, .rsteps { display: none; }
-    .sh { font-size: 28px; margin: 0 0 8px; min-height: 2.3em; }
-    .sp { font-size: 13px; min-height: 3.2em; }
-    .rcards { display: flex; overflow-x: auto; margin-top: 8px; }
-    .rcard { flex: 0 0 auto; padding: 8px 12px; }
-    #rcanvas { height: 42vh; height: 42svh; }
+  /* price */
+  .sec-head { display: flex; justify-content: space-between; align-items: flex-end; gap: 24px; flex-wrap: wrap; }
+  .sec-head .aside { color: var(--muted); font-size: 13px; max-width: 42ch; text-wrap: balance; }
+  .trial { display: flex; justify-content: space-between; align-items: center; gap: 16px; flex-wrap: wrap;
+           margin-top: 32px; padding: 24px; border-radius: var(--r-card); border: 1px solid var(--accent); background: var(--card); }
+  .trial p { font-size: 18px; font-weight: 600; }
+  .trial .small { font-size: 13px; font-weight: 400; color: var(--muted); margin-top: 4px; }
+  .trial-form { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+  .trial-form label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+  .trial-form input { min-height: 48px; min-width: 0; width: 280px; padding: 0 16px; border-radius: var(--r-control);
+                      border: 1px solid var(--bar); background: var(--bg); color: var(--fg); font: 400 15px var(--sans); }
+  .trial-form input::placeholder { color: var(--muted); }
+  .trial-form input:focus { outline: 2px solid var(--accent); outline-offset: 0; border-color: var(--accent); }
+  .plans { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-top: 32px; }
+  .plan { position: relative; display: flex; flex-direction: column; background: var(--card); border: 1px solid var(--line);
+          border-radius: var(--r-card); padding: 24px; box-shadow: var(--lift); }
+  .plan.best { background: var(--soft); border-color: var(--accent); }
+  .plan .badge { position: absolute; top: -12px; left: 24px; padding: 2px 12px; border-radius: 999px; font-size: 13px;
+                 background: var(--card); border: 1px solid var(--accent); color: var(--accent); font-weight: 600; }
+  .plan h3 { font: 600 13px/1.4 var(--sans); color: var(--muted); }
+  .plan .amt { font: 700 36px/1.1 var(--sans); letter-spacing: -.01em; margin: 8px 0 4px; }
+  .plan .amt small { font: 400 15px var(--sans); color: var(--muted); letter-spacing: 0; }
+  .plan .sub { color: var(--muted); font-size: 15px; min-height: 48px; }
+  .plan .btn { margin-top: 24px; width: 100%; }
+  .price-fine { margin-top: 24px; padding-top: 16px; border-top: 1px solid var(--line); }
+
+  /* what's inside */
+  .grid3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-top: 32px; }
+  .tile { background: var(--card); border: 1px solid var(--line); border-radius: var(--r-card); padding: 24px; box-shadow: var(--lift); }
+  .tile:hover { border-color: var(--bar); }
+  .tile .icon { display: block; color: var(--fg); margin-bottom: 16px; }
+  .tile p { color: var(--muted); margin-top: 8px; }
+  .shots { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; margin-top: 48px; }
+  figure { margin: 0; }
+  figcaption { padding: 12px 4px 0; color: var(--muted); font-size: 13px; }
+  /* a slot waiting for a screenshot of the desktop window: a quiet sketch of the window, labelled */
+  .todo { aspect-ratio: 16 / 10; position: relative; display: grid; grid-template-columns: 22% 1fr; background: var(--card); }
+  .todo .side { border-right: 1px solid var(--line); padding: 16px 12px; display: grid; gap: 8px; align-content: start; }
+  .todo .main { padding: 16px; display: grid; gap: 8px; align-content: start; }
+  .todo i { display: block; height: 8px; border-radius: 4px; background: var(--soft); }
+  .todo .main i:nth-child(1) { width: 40%; height: 12px; }
+  .todo .main i:nth-child(2) { height: 64px; border-radius: var(--r-control); margin-bottom: 8px; }
+  .todo .main i:nth-child(n+3) { width: 92%; }
+  .todo .main i:nth-child(odd) { width: 78%; }
+  .todo .side i:nth-child(odd) { width: 70%; }
+  .todo span { position: absolute; left: 61%; top: 74%; transform: translate(-50%, -50%); padding: 4px 12px; border-radius: 999px;
+               background: var(--card); border: 1px solid var(--line); color: var(--muted); font-size: 13px; white-space: nowrap; }
+
+  /* questions */
+  .two { display: grid; grid-template-columns: 1fr 1.4fr; gap: 48px; margin-top: 32px; align-items: start; }
+  .needs { list-style: none; display: grid; align-content: start; margin-top: 8px; }
+  .needs li { padding: 16px 0; border-bottom: 1px solid var(--line); }
+  .needs li b { font-weight: 600; }
+  details { border-bottom: 1px solid var(--line); }
+  summary { cursor: pointer; padding: 12px 0; min-height: 48px; font-weight: 600; list-style: none; display: flex;
+            justify-content: space-between; align-items: center; gap: 16px; }
+  summary::-webkit-details-marker { display: none; }
+  summary::after { content: "+"; color: var(--muted); font-size: 18px; font-weight: 400; line-height: 1; }
+  details[open] summary::after { transform: rotate(45deg); }
+  details p { color: var(--muted); padding-bottom: 16px; max-width: 64ch; }
+  .still { margin-top: 24px; color: var(--muted); }
+
+  /* closing */
+  .closing { text-align: center; padding: 64px 0; }
+  .closing h2 { margin: 0 auto; }
+  .closing .lead { margin: 16px auto 0; }
+  .closing .cta { justify-content: center; }
+  .closing .cta .note { text-align: center; }
+
+  footer { border-top: 1px solid var(--line); padding: 24px 0 48px; color: var(--muted); font-size: 13px; }
+  .foot-top { display: flex; justify-content: space-between; align-items: center; gap: 8px 24px; flex-wrap: wrap; }
+  .foot-brand { display: inline-flex; align-items: center; gap: 8px; }
+  footer .links { display: flex; flex-wrap: wrap; gap: 0 24px; align-items: center; }
+  footer a { color: var(--muted); text-decoration: none; display: inline-flex; align-items: center; justify-content: center; min-height: 44px; min-width: 44px; }
+  footer a:hover { color: var(--fg); text-decoration: underline; }
+  footer .disc { max-width: 72ch; margin-top: 16px; }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .meter .fill { animation: grow .6s cubic-bezier(.2, .7, .2, 1) both; }
+    .meter + .meter .fill { animation-delay: .15s; }
+    @keyframes grow { from { transform: scaleX(0); } }
+    .btn, .chip, .tile, nav.main a, .menu-btn, .sheet a { transition: background-color .15s, border-color .15s, color .15s, filter .15s; }
+    .head-trial { transition: opacity .15s, visibility .15s; }
+    summary::after { transition: transform .15s; }
   }
-  /* features */
-  .grid { display: grid; grid-template-columns: repeat(3, 1fr); margin-top: 64px; border-top: 1px solid var(--line);
-          border-left: 1px solid var(--line); }
-  .card { padding: 32px; border-right: 1px solid var(--line); border-bottom: 1px solid var(--line); }
-  .card { transition: background .2s, box-shadow .2s; }
-  .card:hover { background: var(--panel); box-shadow: inset 3px 0 0 var(--accent); }
-  .card p { font-size: 14px; }
-  .card .tag { font-size: 11px; letter-spacing: .14em; text-transform: uppercase; color: var(--accent); margin-bottom: 16px; }
+  @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
 
-  /* gallery */
-  .gallery { display: grid; grid-template-columns: repeat(2, 1fr); gap: 24px; margin-top: 64px; }
-  .gallery .frame { margin-top: 0; }
-  .gallery img.shot { display: block; width: 100%; height: auto; aspect-ratio: 1600 / 933; background: #161616; }
-  .gallery figcaption { padding: 16px; font-size: 13px; border-top: 1px solid var(--line); }
-
-
-  /* chai: the price as cups of tea: 730 (two a day for a year), paid once, yours to keep */
-  .price.chai { background: radial-gradient(120% 90% at 30% 100%, rgba(217,119,87,.10), transparent 60%), var(--panel); }
-  .chai > div:first-child { display: flex; flex-direction: column; }
-  .price.chai > div + div { background: rgba(13,12,17,.6); }
-  .seg { display: inline-flex; border: 1px solid var(--line2); margin: 24px 0 8px; align-self: flex-start; }
-  .seg button { height: 36px; padding: 0 16px; background: transparent; color: var(--muted); border: 0;
-                font: 400 13px var(--mono); cursor: pointer; }
-  .seg button + button { border-left: 1px solid var(--line2); }
-  .seg button[aria-pressed="true"] { background: var(--accent); color: var(--on-accent); font-weight: 700; }
-  .cups-big { font: 700 clamp(48px, 6vw, 80px)/1 var(--sans); color: var(--hi); letter-spacing: -.03em; margin-top: 16px;
-              font-variant-numeric: tabular-nums; }
-  .cups-big small { font-size: 18px; color: var(--muted); letter-spacing: 0; font-weight: 400; }
-  #cupgrid { display: block; width: 100%; margin-top: 24px; image-rendering: pixelated; }
-  /* price, driven by scroll: the block pins while the cups count up (desktop); on phones it scrolls past normally */
-  section.pricescroll { padding: 0; }
-  .ptrack { position: relative; height: 260vh; }
-  .ppin { position: sticky; top: 0; min-height: 100vh; min-height: 100svh; display: flex; align-items: center; padding: 24px 0; }
-  .ppin .wrap { width: 100%; }
-  .pricescroll h2 { margin-bottom: 0; }
-  .cups-big span { font-variant-numeric: tabular-nums; }
-  @media (max-width: 900px), (max-height: 760px) {
-    .ptrack { height: auto; } .ppin { position: static; min-height: 0; padding: 64px 0; }
+  /* tablets: the menu folds into a sheet */
+  @media (max-width: 960px) {
+    .hero, .two { grid-template-columns: 1fr; gap: 32px; }
+    .grid3 { grid-template-columns: 1fr 1fr; }
+    nav.main { display: none; }
+    .menu-btn { display: inline-flex; align-items: center; justify-content: center; }
+    .head-trial { display: none; }
+    header.past-hero .head-trial { display: inline-flex; margin-left: auto; }
+    header.past-hero .menu-btn { margin-left: 0; }
+    .plan { padding: 24px 16px; }
   }
-  .chai .rupees { margin-top: 12px; font-size: 13px; color: var(--muted); min-height: 1.7em; }
-  /* pricing */
-  .price { display: grid; grid-template-columns: 1.1fr 1fr; margin-top: 64px; border: 1px solid var(--line2); }
-  .price > div { padding: 48px; }
-  .price > div + div { border-left: 1px solid var(--line2); background: var(--panel); }
-  .amount { font: 700 clamp(48px, 6vw, 80px)/1 var(--sans); color: var(--hi); letter-spacing: -.03em; margin: 16px 0 16px; }
-  .amount small { font-size: 16px; color: var(--muted); letter-spacing: 0; font-weight: 400; }
-  ul.list { list-style: none; margin-top: 24px; }
-  ul.list li { padding: 12px 0; border-bottom: 1px solid var(--line); font-size: 14px; }
-  ul.list li::before { content: "✓"; color: var(--pos); margin-right: 12px; }
-  .after { margin-top: 12px; font-size: 13px; color: var(--muted); }
-
-  /* need + faq */
-  .two { display: grid; grid-template-columns: 1fr 1fr; gap: 64px; margin-top: 48px; }
-  details { border-bottom: 1px solid var(--line); padding: 20px 0; }
-  details summary { cursor: pointer; color: var(--hi); font: 600 17px var(--sans); list-style: none; display: flex;
-                    justify-content: space-between; gap: 16px; }
-  details summary::-webkit-details-marker { display: none; }
-  details summary::after { content: "+"; color: var(--accent); font-family: var(--mono); }
-  details[open] summary::after { content: "−"; }
-  details p { margin-top: 12px; font-size: 14px; }
-
-  footer { padding: 48px 0 64px; font-size: 12px; color: var(--muted); }
-  footer .disc { max-width: 90ch; }
-  footer .meta { margin-top: 24px; display: flex; justify-content: space-between; flex-wrap: wrap; gap: 16px; }
-
-  @media (max-width: 900px) {
-    nav { display: none; }
-    header .wrap { grid-template-columns: 1fr auto; }
-    #beam { opacity: .3; }
-    .stats { grid-template-columns: 1fr 1fr; }
-    .stat:nth-child(2) { border-right: 0; }
-    .stat:nth-child(-n+2) { border-bottom: 1px solid var(--line); }
-    .grid { grid-template-columns: 1fr 1fr; }
-    .gallery, .price, .two { grid-template-columns: 1fr; }
-    .price > div + div { border-left: 0; border-top: 1px solid var(--line2); }
+  /* one plan per row: the yearly plan comes first */
+  @media (max-width: 720px) {
+    .plans { grid-template-columns: 1fr; }
+    .plan { padding: 24px; }
+    .plan.best { order: -1; margin-top: 12px; }
+    .steps { grid-template-columns: 1fr; }
   }
-  @media (max-width: 560px) {
-    .wrap { padding: 0 20px; }
-    .hero { padding-top: 120px; }
-    section { padding: 64px 0; }
-    .stats, .grid { grid-template-columns: 1fr; }
-    .stat { border-right: 0; border-bottom: 1px solid var(--line); }
-    .price > div { padding: 32px 24px; }
+  /* phones */
+  @media (max-width: 640px) {
+    .wrap { padding: 0 16px; }
+    section { padding: 48px 0; }
+    h1 { font-size: 36px; } h2 { font-size: 28px; }
+    header .wrap { height: 56px; gap: 8px; }
+    .hero { padding: 32px 0 48px; }
+    .hero + .stats { margin-top: 48px; }
+    .stats { margin-bottom: 48px; }
+    .stats { grid-template-columns: 1fr; gap: 16px; }
+    .stat .v { font-size: 24px; }
+    .race, .grid3, .shots { grid-template-columns: 1fr; }
+    .hist { height: 160px; }
+    .window .body, .frame { padding: 16px; }
+    .cta .btn { width: 100%; }
+    .trial { padding: 16px; }
+    .trial-form, .trial-form input, .trial .btn, .bar-cta .btn { width: 100%; }
+    .plan .sub { min-height: 0; }
+    .claim { margin-top: 32px; }
+    .closing { padding: 48px 0; }
+  }
+  @media (max-width: 420px) {
+    header.past-hero .logo .word { display: none; }
+  }
+  @media (max-width: 360px) {
+    h1 { font-size: 32px; } h2 { font-size: 24px; }
+    .plan .amt { font-size: 32px; }
+    .todo span { font-size: 13px; padding: 2px 8px; }
   }
 </style>
 </head>
 <body>
 
-<header>
+<header id="top-bar">
   <div class="wrap">
-    <a class="logo" href="#top" aria-label="NADNAPS home">
-      <svg width="28" height="28" viewBox="0 0 256 256" aria-hidden="true"><rect x="8" y="8" width="240" height="240" rx="56" fill="#161616"/>
-        <path d="M36 150 C76 150 88 70 128 80 S184 140 220 58" stroke="#D97757" stroke-width="30" fill="none" stroke-linecap="round"/>
-        <path d="M36 196 C84 192 98 136 140 140 S192 172 220 124" stroke="#7AA2F7" stroke-width="26" fill="none" stroke-linecap="round"/>
-        <path d="M36 234 C96 230 116 196 156 196 S200 206 220 188" stroke="#E0AF68" stroke-width="22" fill="none" stroke-linecap="round"/></svg>
-      NADNAPS</a>
-    <nav>
-      <a href="#how">How it works</a><a href="#inside">What's inside</a><a href="#price">Price</a>
+    <a class="logo" href="#" aria-label="NADNAPS home">
+      <svg class="mark" width="28" height="28" viewBox="0 0 256 256" aria-hidden="true"><rect class="tile-bg" x="8" y="8" width="240" height="240" rx="56"/><path class="l1" d="M36 150 C76 150 88 70 128 80 S184 140 220 58" stroke-width="30" fill="none" stroke-linecap="round"/><path class="l2" d="M36 196 C84 192 98 136 140 140 S192 172 220 124" stroke-width="26" fill="none" stroke-linecap="round"/><path class="l3" d="M36 234 C96 230 116 196 156 196 S200 206 220 188" stroke-width="22" fill="none" stroke-linecap="round"/></svg>
+      <span class="word">NADNAPS</span>
+    </a>
+    <nav class="main" aria-label="Main">
+      <a href="#how">How it works</a><a href="#price">Price</a><a href="#inside">What's inside</a><a href="#faq">Questions</a>
     </nav>
-    <a class="btn small buy-top" href="#price">Get NADNAPS</a>
+    <a class="btn quiet head-trial" data-checkout="trial" href="#trial" tabindex="-1" aria-hidden="true">Start free trial</a>
+    <button class="menu-btn" type="button" aria-expanded="false" aria-controls="sheet">Menu</button>
+    <nav class="sheet" id="sheet" aria-label="Menu" hidden>
+      <a href="#how">How it works</a><a href="#price">Price</a><a href="#inside">What's inside</a><a href="#faq">Questions</a>
+    </nav>
   </div>
 </header>
 
-<canvas id="beam" aria-hidden="true"></canvas>
-<main id="top">
-  <div class="hero">
-    <div class="wrap">
-      <div class="label"><span class="dot">●</span> For Indian stocks · Windows and Linux</div>
-      <h1>It tells you when <span>you're wrong.</span></h1>
-      <p class="lead">Test your trading rule against <b>1,000 random portfolios</b> before you risk real money.
-        Build it from menus, no code. See where its entry and exit conditions are met today, and keep a record of
-        every trade.</p>
-      <div class="cta">
-        <!-- PAYWALL PLACEHOLDER: point href at the payment page once the provider is set up -->
-        <a class="btn" href="#price">Get NADNAPS</a>
-        <a class="btn ghost" href="#walkthrough">▶ Watch the walkthrough</a>
+<main>
+<div class="wrap">
+  <div class="hero" id="hero">
+    <div>
+      <p class="label kicker">Desktop app for Windows 11 and Linux</p>
+      <h1>Test your trading rule <em>before you risk money.</em></h1>
+      <p class="lead">NADNAPS tests your rule on Indian stocks since 2010, after costs, against <b>1,000 random portfolios</b>.
+        Other apps show you a backtest. NADNAPS shows you if it beats luck.</p>
+      <form class="trial-form cta" action="#trial" novalidate>
+        <label for="hero-email">Your email</label>
+        <input id="hero-email" type="email" name="email" autocomplete="email" placeholder="you@example.com" required>
+        <button class="btn" type="submit">Start 7-day free trial</button>
+        <span class="note">No card needed. We email your key.</span>
+      </form>
+    </div>
+    <figure class="window caught">
+      <figcaption class="bar">Caught by NADNAPS: a rule that only looked good</figcaption>
+      <div class="body">
+        <p class="label rule">Near the 52-week high</p>
+        <div class="meter skill">
+          <div class="when">On the years it was built on</div>
+          <div class="row"><span class="say">Looked like skill</span><span class="val num">92.1%</span></div>
+          <div class="track"><div class="fill" style="width: 92.1%"></div></div>
+        </div>
+        <div class="meter luck">
+          <div class="when">On years it never saw</div>
+          <div class="row"><span class="say">Was luck</span><span class="val num">25.4%</span></div>
+          <div class="track"><div class="fill" style="width: 25.4%"></div></div>
+        </div>
+        <p class="fine">Share of 1,000 random portfolios it beat, after costs.</p>
       </div>
-      <div class="frame" id="walkthrough">
-        <div class="bar"><i></i><i></i><i></i><span>NADNAPS · walkthrough</span></div>
-        <video class="walk" src="video/nadnaps.mp4" poster="img/video-poster.jpg" controls playsinline preload="metadata"
-          width="1920" height="1080" aria-label="NADNAPS walkthrough, 68 seconds"></video>
+    </figure>
+  </div>
+
+</div>
+
+<section id="how">
+  <div class="wrap">
+    <h2>How it works</h2>
+    <ol class="steps">
+      <li><span class="n">1</span>Pick a rule from menus or 66 ready-made ones.</li>
+      <li><span class="n">2</span>It races 1,000 random portfolios with the same stocks, exits and costs.</li>
+      <li><span class="n">3</span>Then it is tested on years it never saw, and you get one plain answer.</li>
+    </ol>
+    <p class="claim">We tested 4 well-known rules. 3 lost to random picks on the years they were built on.
+      The 4th looked great, then lost on years it never saw.</p>
+    <div class="chips" role="group" aria-label="Pick a rule">
+      <button class="chip" type="button" data-rule="hi52" aria-pressed="true">Near the 52-week high</button>
+      <button class="chip" type="button" data-rule="turtle" aria-pressed="false">Turtle breakout</button>
+      <button class="chip" type="button" data-rule="rsi2" aria-pressed="false">RSI(2) dip buying</button>
+      <button class="chip" type="button" data-rule="mastack" aria-pressed="false">Moving-average stack</button>
+    </div>
+    <div class="race" aria-live="polite">
+      <div class="frame panel" id="built"></div>
+      <div class="frame panel" id="unseen"></div>
+    </div>
+    <div class="bar-cta">
+      <span>Test your own rule the same way.</span>
+      <a class="btn" data-checkout="trial" href="#trial">Start 7-day free trial</a>
+    </div>
+    <p class="fine">Results of rules tested in NADNAPS: 2012 to 2017 and 2018 to 2021, after trading costs, ₹1 lakh at the start.
+      Past results do not predict future returns.</p>
+  </div>
+</section>
+
+<section id="price">
+  <div class="wrap">
+    <div class="sec-head">
+      <div>
+        <h2>Price</h2>
+        <p class="lead">Every plan has the whole app.</p>
       </div>
-      <div class="stats">
-        <div class="stat"><div class="v">1,000</div><div class="l">random portfolios per test</div></div>
-        <div class="stat"><div class="v">66</div><div class="l">ready-made rule templates</div></div>
-        <!-- 16 years = 2010 to 2026: make it 17 in 2027 -->
-        <div class="stat"><div class="v">16 years</div><div class="l">of daily NSE prices, checked against NSE's own files</div></div>
-        <div class="stat"><div class="v">Daily</div><div class="l">new prices each evening, no clicks</div></div>
+      <p class="aside">Research and education tool. Not investment advice. Not registered with SEBI.</p>
+    </div>
+    <div class="trial" id="trial">
+      <div>
+        <p>Try everything free for 7 days.</p>
+        <p class="small">No card needed. We email your key.</p>
+      </div>
+      <form class="trial-form" id="trial-form" action="#trial" novalidate>
+        <label for="trial-email">Your email</label>
+        <input id="trial-email" type="email" name="email" autocomplete="email" placeholder="you@example.com" required>
+        <button class="btn quiet" type="submit">Start 7-day free trial</button>
+      </form>
+    </div>
+    <div class="plans">
+      <div class="plan" id="buy-monthly">
+        <h3>Monthly</h3>
+        <div class="amt num">₹799 <small>a month</small></div>
+        <p class="sub">Cancel any time.</p>
+        <a class="btn quiet" data-checkout="monthly" href="#buy-monthly">Get monthly</a>
+      </div>
+      <div class="plan best" id="buy-yearly">
+        <span class="badge">Best value</span>
+        <h3>Yearly</h3>
+        <div class="amt num">₹6,999 <small>a year</small></div>
+        <p class="sub">₹583 a month, billed yearly. 3 months free.</p>
+        <a class="btn" data-checkout="yearly" href="#buy-yearly">Get yearly</a>
+      </div>
+      <div class="plan" id="buy-lifetime">
+        <h3>Lifetime</h3>
+        <div class="amt num">₹14,999 <small>once</small></div>
+        <p class="sub">Pay once. First 100 buyers only.</p>
+        <a class="btn quiet" data-checkout="lifetime" href="#buy-lifetime">Get lifetime</a>
+      </div>
+    </div>
+    <p class="fine price-fine">One key, two computers. 7-day <a href="legal/refunds.html">refund</a>, no questions.<br>
+      Secure payment by [payment provider].</p>
+  </div>
+</section>
+
+<section id="inside">
+  <div class="wrap">
+    <h2>What's inside</h2>
+    <p class="lead">One desktop app. Your lists, rules and trades stay on your computer.</p>
+    <div class="grid3">
+      <div class="tile">
+        <svg class="icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 20h18"/><path d="M4 16l5-5 4 3 7-8"/></svg>
+        <h3>Lists and charts</h3>
+        <p>Top 300, 100 and 50 by turnover, index lists and your own. Each company has a chart with its averages, entry and exit days and volume.</p>
+      </div>
+      <div class="tile">
+        <svg class="icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h9M17 6h3M4 12h3M11 12h9M4 18h11M19 18h1"/><circle cx="15" cy="6" r="2"/><circle cx="9" cy="12" r="2"/><circle cx="17" cy="18" r="2"/></svg>
+        <h3>Rules</h3>
+        <p>Pick conditions from plain menus, or start from one of 66 ready-made rules. Write it as text if you prefer.</p>
+      </div>
+      <div class="tile">
+        <svg class="icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 20v-5M9 20v-9M13 20V5M17 20v-8M21 20v-3M3 20h19"/></svg>
+        <h3>Tests against random portfolios</h3>
+        <p>1,000 random portfolios with the same exits, sizing and costs. Every rule you test is counted, so you see the chance your best result is luck alone.</p>
+      </div>
+      <div class="tile">
+        <svg class="icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><path d="M9 8h6M9 12h6M9 16h3"/></svg>
+        <h3>Costs</h3>
+        <p>Every charge you pay (STT, stamp duty, GST and more), at your broker's rates.</p>
+      </div>
+      <div class="tile">
+        <svg class="icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/></svg>
+        <h3>Your trades</h3>
+        <p>Record your trades, see profit after charges by financial year, and whether you followed your rule's exit. Export to Excel.</p>
+      </div>
+      <div class="tile">
+        <svg class="icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>
+        <h3>Daily and private</h3>
+        <p>A short update every evening, by itself. No account and no cloud copy of your lists, rules or trades.</p>
+      </div>
+    </div>
+    <div class="shots" hidden>
+      <figure><div class="window"><div class="bar">Skill or luck report</div><div class="todo" role="img" aria-label="Screenshot to come"><div class="side"><i></i><i></i><i></i><i></i><i></i></div><div class="main"><i></i><i></i><i></i><i></i><i></i></div><span>Needs new screenshot</span></div></div><figcaption>The skill or luck report: the answer you buy NADNAPS for.</figcaption></figure>
+      <figure><div class="window"><div class="bar">Lists</div><div class="todo" role="img" aria-label="Screenshot to come"><div class="side"><i></i><i></i><i></i><i></i><i></i></div><div class="main"><i></i><i></i><i></i><i></i><i></i></div><span>Needs new screenshot</span></div></div><figcaption>Your lists with today's entry and exit conditions.</figcaption></figure>
+      <figure><div class="window"><div class="bar">Chart</div><div class="todo" role="img" aria-label="Screenshot to come"><div class="side"><i></i><i></i><i></i><i></i><i></i></div><div class="main"><i></i><i></i><i></i><i></i><i></i></div><span>Needs new screenshot</span></div></div><figcaption>A chart and the key numbers for every company.</figcaption></figure>
+      <figure><div class="window"><div class="bar">My trades</div><div class="todo" role="img" aria-label="Screenshot to come"><div class="side"><i></i><i></i><i></i><i></i><i></i></div><div class="main"><i></i><i></i><i></i><i></i><i></i></div><span>Needs new screenshot</span></div></div><figcaption>Your trades, profit after charges, and each exit condition watched for you.</figcaption></figure>
+    </div>
+  </div>
+</section>
+
+<section id="faq">
+  <div class="wrap">
+    <h2>Questions</h2>
+    <div class="two">
+      <div>
+        <p class="label">What you need</p>
+        <ul class="needs">
+          <li><b>Windows 11 or Linux</b><br><span class="muted">Most laptops from the last few years: 4 GB of memory (8 GB is smoother), 8 GB of free disk for the first setup, about 3 GB after it.</span></li>
+          <li><b>One-step install</b><br><span class="muted">Everything included. Nothing else to set up.</span></li>
+          <li><b>Ready in about 10 minutes</b><br><span class="muted">The full history since 2010 fills in by itself after that.</span></li>
+        </ul>
+      </div>
+      <div>
+        <details><summary>Does it need my broker login?</summary><p>No. It never places orders and never asks for your broker login. Your money stays with your broker.</p></details>
+        <details><summary>Is it investment advice?</summary><p>No. It's a research tool. It shows when a rule's conditions are met; the decisions are yours.</p></details>
+        <details><summary>Do I need to code?</summary><p>No. Pick conditions from plain menus, or start from one of 66 ready-made rules. You can also write them as text.</p></details>
+        <details><summary>Does it work offline?</summary><p>Yes, with the data it has. If your computer was off in the evening, it catches up the next time you open it.</p></details>
+        <details><summary>Is my data private?</summary><p>Yes. Your lists, rules and trades stay on your computer.</p></details>
+        <details><summary>One computer or more?</summary><p>One key, two computers. New computer? Write to us and we move your key.</p></details>
+        <details><summary>What happens after the trial?</summary><p>Pick a plan and enter your new key. Your lists, rules and trades stay as they are.</p></details>
+        <details><summary>Can I get a refund?</summary><p>Yes. Write to us within 7 days of buying and we refund the full amount. No questions asked.</p></details>
+        <p class="still">Still have a question? <a href="mailto:hello@nadnaps.in">hello@nadnaps.in</a></p>
       </div>
     </div>
   </div>
+</section>
 
-  <section id="how" class="scrolly">
-    <div class="track" id="track">
-      <div class="pin">
-        <div class="wrap sgrid">
-          <div class="stext">
-            <div class="label">01 · How it works</div>
-            <ol class="rsteps" id="rsteps"><li class="on">01 Pick</li><li>02 Backtest</li><li>03 Guess</li><li>04 Race</li></ol>
-            <h2 class="sh" id="sh">Pick a rule <span>you'd trust.</span></h2>
-            <p class="sp" id="sp">Then scroll, and race it against luck.</p>
-            <div class="rcards" id="rcards" role="group" aria-label="Strategies"></div>
-          </div>
-          <div class="sstage" id="sstage">
-            <div class="race3d" id="race3d">
-              <div class="rhead"><div id="rtitle">Near the 52-week high</div><div class="ryears" id="ryears"></div></div>
-              <div class="rplot"><canvas id="rcanvas" aria-label="Chart"></canvas><div class="rtip" id="rtip"></div></div>
-            </div>
-          </div>
-        </div>
-        <div class="shint" id="shint">Scroll to race ↓</div>
-      </div>
-    </div>
-    <div class="wrap">
-      <p class="rnote">Run the same race on any rule you build.</p>
-    </div>
-  </section>
-
-  <section id="inside">
-    <div class="wrap">
-      <div class="label">02 · What's inside</div>
-      <h2>Lists, charts, rules, tests <span>and your trade record.</span></h2>
-      <div class="grid">
-        <div class="card"><div class="tag">Lists</div><h3>Today's conditions</h3>
-          <p>Top 300, 100 and 50 by turnover, Nifty index lists and your own lists, with what your rule says today.</p></div>
-        <div class="card"><div class="tag">Charts</div><h3>Every company</h3>
-          <p>Price with 20, 50 and 200-day averages, entry and exit days, 52-week range, volume and delivery.</p></div>
-        <div class="card"><div class="tag">Rules</div><h3>Built from menus</h3>
-          <p>Pick conditions from plain menus, or start from one of 66 templates. Write it as text if you prefer.</p></div>
-        <div class="card"><div class="tag">Tests</div><h3>Against random portfolios</h3>
-          <p>1,000 random portfolios with the same exits, sizing and costs. A report says whether it could be luck.</p></div>
-        <div class="card"><div class="tag">Costs</div><h3>Your broker's charges</h3>
-          <p>STT, stamp duty, GST, DP charges and slippage, at Zerodha, Groww, Dhan, Angel One or Upstox rates.</p></div>
-        <div class="card"><div class="tag">Journal</div><h3>Your trade record</h3>
-          <p>Record buys and sells, see profit after charges by financial year, and whether you followed your rule's exit.
-            Export to Excel.</p></div>
-        <div class="card"><div class="tag">Honesty</div><h3>Did I fool myself?</h3>
-          <p>Counts every try, and the chance your best result is luck alone.</p></div>
-        <div class="card"><div class="tag">Daily</div><h3>Up to date by itself</h3>
-          <p>A short update every evening. "New today" lists the conditions met for the first time today; alerts can come by email.</p></div>
-        <div class="card"><div class="tag">Private</div><h3>Never leaves your computer</h3>
-          <p>No account and no cloud copy of your lists, rules or trades. Dark and light themes, undo instead of "are you sure?".</p></div>
-      </div>
-
-      <div class="gallery">
-        <figure class="frame"><img class="shot" src="img/shot-lists.jpg" alt="The Top 300 list with entry and exit conditions met today" width="1600" height="933" loading="lazy">
-          <figcaption>Your lists with today's conditions: <span style="color:var(--pos)">● entry</span> and <span style="color:var(--warn)">● exit</span>.</figcaption></figure>
-        <figure class="frame"><img class="shot" src="img/shot-chart.jpg" alt="A company chart with its averages and entry and exit days" width="1600" height="933" loading="lazy">
-          <figcaption>A chart and the key numbers for every company.</figcaption></figure>
-        <figure class="frame"><img class="shot" src="img/shot-rule.jpg" alt="A new rule picked from menus" width="1600" height="933" loading="lazy">
-          <figcaption>A rule from menus, no code.</figcaption></figure>
-        <figure class="frame"><img class="shot" src="img/shot-trades.jpg" alt="Open trades with profit after charges and each exit condition" width="1600" height="933" loading="lazy">
-          <figcaption>Your trades, profit after charges, and each exit condition watched for you.</figcaption></figure>
-      </div>
-    </div>
-  </section>
-
-  <section id="price" class="pricescroll">
-    <div class="ptrack" id="ptrack">
-    <div class="ppin">
-    <div class="wrap">
-      <div class="label">03 · Price</div>
-      <h2>730 cups of chai.<br><span>Once. Yours to keep.</span></h2>
-      <div class="price chai" id="chai">
-        <div>
-          <div class="label">What it costs</div>
-          <h3 style="margin-top:16px">One year of chai, then it's yours.</h3>
-          <div class="seg" role="group" aria-label="Show the cost per">
-            <button type="button" data-days="1" aria-pressed="true">Day</button><button type="button" data-days="30" aria-pressed="false">Month</button><button type="button" data-days="365" aria-pressed="false">Year</button>
-          </div>
-          <div class="cups-big"><span id="cupsN">2</span> <small id="cupsW">cups of chai a day</small></div>
-          <canvas id="cupgrid" aria-hidden="true"></canvas>
-        </div>
-        <div>
-          <div class="label">NADNAPS</div>
-          <!-- The price: 730 cups of chai at data-per-cup rupees (10 -> 7,300); the script writes it from that one number -->
-          <div class="amount" id="rupees" data-per-cup="10">₹7,300 <small>one time, yours to keep</small></div>
-          <ul class="list">
-            <li>Know if a rule is skill or luck</li>
-            <li>Every price since 2010, updated every evening</li>
-            <li>Start from 66 ready-made rules</li>
-            <li>See your real profit after charges, in Excel too</li>
-          </ul>
-          <div class="cta" style="margin-top:32px">
-            <!-- PAYWALL PLACEHOLDER: the payment provider's checkout link -->
-            <a class="btn" href="#price" id="buy">Get NADNAPS for <span id="buy-price">₹7,300</span></a>
-          </div>
-          <div class="after">One payment, no subscription. 7-day refund, no reason needed. Licence key and download link
-            by email.</div>
-        </div>
-      </div>
-    </div>
-    </div>
-    </div>
-  </section>
-
-  <section id="need">
-    <div class="wrap">
-      <div class="label">04 · Good to know</div>
-      <h2>Simple to run <span>on your own computer.</span></h2>
-      <div class="two">
-        <div>
-          <ul class="list">
-            <li><b>Windows 11 and Linux</b></li>
-            <li><b>One-step install</b>, everything included</li>
-            <li><b>Lists and charts in about 45 minutes</b>; rule tests open once the full history since 2010 fills in by itself, a few hours later</li>
-          </ul>
-        </div>
-        <div>
-          <details><summary>Does it need my broker login?</summary>
-            <p>No. It never places orders and never asks for your broker login. Your money stays
-              with your broker.</p></details>
-          <details><summary>Is it investment advice?</summary>
-            <p>No. It's a research tool. It shows when a rule's conditions are met; the decisions are yours.</p></details>
-          <details><summary>Do I need to code?</summary>
-            <p>No. Pick conditions from plain menus, or start from one of 66 ready-made rules. You can also write them
-              as text.</p></details>
-          <details><summary>Will it run on my computer?</summary>
-            <p>Yes, on most laptops from the last few years: Windows 11 or Linux, 4 GB of memory (8 GB is
-              smoother) and 8 GB of free disk for the first setup, about 3 GB after it.</p></details>
-          <details><summary>Does it work offline?</summary>
-            <p>Yes, with the data it has. If your computer was off in the evening, it catches up the next time you
-              open it.</p></details>
-          <details><summary>Is my data private?</summary>
-            <p>Yes. Your lists, rules and trades stay on your computer.</p></details>
-          <details><summary>One computer or more?</summary>
-            <p>One key, one computer. New computer? We move your key.</p></details>
-        </div>
-      </div>
-    </div>
-  </section>
+<section class="closing" id="start">
+  <div class="wrap">
+    <h2>Find out if your rule is skill or luck.</h2>
+    <p class="lead">Try everything free for 7 days.</p>
+    <form class="trial-form cta" action="#trial" novalidate>
+      <label for="close-email">Your email</label>
+      <input id="close-email" type="email" name="email" autocomplete="email" placeholder="you@example.com" required>
+      <button class="btn" type="submit">Start 7-day free trial</button>
+      <span class="note">No card needed. We email your key.</span>
+    </form>
+  </div>
+</section>
 </main>
 
 <footer>
   <div class="wrap">
-    <p class="disc"><b>Research and education tool. Information only, not investment advice.</b> NADNAPS gives no buy or
-      sell recommendations; past results do not predict future returns. NSE and Nifty are trademarks of their owners,
-      as are the broker names on this page; NADNAPS is not affiliated with any of them.
-      NADNAPS is not registered with SEBI as an investment adviser or research analyst.</p>
-    <div class="meta"><span>© 2026 NADNAPS</span><span><a href="legal/terms.html">Terms</a> · <a href="legal/refunds.html">Refunds</a> · <a href="legal/privacy.html">Privacy</a></span></div>
+    <div class="foot-top">
+      <span class="foot-brand"><svg class="mark" width="20" height="20" viewBox="0 0 256 256" aria-hidden="true"><rect class="tile-bg" x="8" y="8" width="240" height="240" rx="56"/><path class="l1" d="M36 150 C76 150 88 70 128 80 S184 140 220 58" stroke-width="30" fill="none" stroke-linecap="round"/><path class="l2" d="M36 196 C84 192 98 136 140 140 S192 172 220 124" stroke-width="26" fill="none" stroke-linecap="round"/><path class="l3" d="M36 234 C96 230 116 196 156 196 S200 206 220 188" stroke-width="22" fill="none" stroke-linecap="round"/></svg>© <span class="year">2026</span> NADNAPS<script>document.currentScript.previousElementSibling.textContent = new Date().getFullYear();</script></span>
+      <nav class="links" aria-label="Site">
+        <a href="legal/terms.html">Terms</a><a href="legal/refunds.html">Refunds</a><a href="legal/privacy.html">Privacy</a><a href="legal/disclaimer.html">Disclaimer</a><a href="mailto:hello@nadnaps.in">Contact</a><a href="https://x.com/nadnapsapp">@nadnapsapp on X</a>
+      </nav>
+    </div>
+    <p class="disc">Research and education tool. Information only, not investment advice. NADNAPS gives no buy or sell recommendations;
+      past results do not predict future returns. Nifty is a trademark of its owner; NADNAPS is not
+      affiliated with it. NADNAPS is not registered with SEBI as an investment adviser or
+      research analyst.</p>
   </div>
 </footer>
 
 <script>
-  /* The beam and the tiles: own code in the reference's manner. A field is drawn at low resolution, mapped through a
-     colour ramp with a 4x4 Bayer dither (between two neighbouring colours, and at the beam's edge between colour and
-     nothing), then scaled up with hard pixels. The beam shimmers slowly; never with "reduce motion". */
-  (() => {
-    const BAYER = [0,8,2,10,12,4,14,6,3,11,1,9,15,7,13,5].map(v => (v + .5) / 16);
-    const bayer = (x, y) => BAYER[(y & 3) * 4 + (x & 3)];
-    const hex = h => [1,3,5].map(i => parseInt(h.slice(i, i + 2), 16));
-    // smooth value noise
-    const hash = (x, y) => { let h = (x * 374761393 + y * 668265263) | 0; h = (h ^ (h >>> 13)) * 1274126177; return ((h ^ (h >>> 16)) >>> 0) / 4294967295; };
-    const sm = t => t * t * (3 - 2 * t);
-    const noise = (x, y) => {
-      const xi = Math.floor(x), yi = Math.floor(y), xf = sm(x - xi), yf = sm(y - yi);
-      const a = hash(xi, yi), b = hash(xi + 1, yi), c = hash(xi, yi + 1), d = hash(xi + 1, yi + 1);
-      return a + (b - a) * xf + (c - a) * yf + (a - b - c + d) * xf * yf;
-    };
-    // ramps, from one edge of the band to the other (the logo's three lines: orange, blue, amber)
-    const RAMPS = {
-      beam:   ["#161616","#2a1a16","#5a2c20","#a8553c","#D97757","#eea98f","#f6e6dc","#c7d6fb","#7AA2F7","#4a68b0",
-               "#2c3550","#6a5430","#E0AF68","#f2d6a4","#9a7536","#3a2c1a","#161616"],
-      orange: ["#5a2c20","#8a4030","#b85c44","#D97757","#e8977c","#f4c2ae","#e8977c","#c4654a"],
-      blue:   ["#1e2a48","#2f4478","#4a68b0","#7AA2F7","#a2bff9","#d0defc","#a2bff9","#5f86d8"],
-      amber:  ["#4a3618","#7a5a28","#b08440","#E0AF68","#ebc68c","#f6e2bc","#ebc68c","#c9964c"],
-      logo:   ["#D97757","#e8977c","#f4e4da","#a2bff9","#7AA2F7","#d0defc","#ebc68c","#E0AF68"],
-    };
-    const rampOf = name => RAMPS[name].map(hex);
+/* Checkout: the ONE place the payment and trial links live. Until checkout is built these are page anchors; drop the
+   provider's payment links in here (and a trial form address in trialPost) and every button follows. */
+const MAIL = "hello@nadnaps.in";
+const mail = (subject, body) => "mailto:" + MAIL + "?subject=" + encodeURIComponent(subject) + "&body=" + encodeURIComponent(body);
+const CHECKOUT = {
+  trial: "#trial",
+  monthly: mail("NADNAPS monthly plan", "I'd like the monthly plan (₹799 a month).\n\nMy computer: Windows 11 / Linux\n"),
+  yearly: mail("NADNAPS yearly plan", "I'd like the yearly plan (₹6,999 a year).\n\nMy computer: Windows 11 / Linux\n"),
+  lifetime: mail("NADNAPS lifetime plan", "I'd like the lifetime plan (₹14,999 once).\n\nMy computer: Windows 11 / Linux\n"),
+  trialPost: null,              // until checkout is built: the trial form and the plans open an email to us
+};
+document.querySelectorAll("[data-checkout]").forEach(a => { a.href = CHECKOUT[a.dataset.checkout]; });
+document.querySelectorAll(".trial-form").forEach(f => f.addEventListener("submit", e => {
+  if (CHECKOUT.trialPost) { e.target.action = CHECKOUT.trialPost; e.target.method = "post"; return; }
+  e.preventDefault();
+  const input = f.querySelector("input[type=email]"), note = f.querySelector(".note");
+  if (!input.checkValidity() || !input.value) { input.focus(); input.reportValidity(); return; }
+  location.href = mail("NADNAPS 7-day free trial", "Please send my free trial key to " + input.value + ".\n\nMy computer: Windows 11 / Linux\n");
+  if (note) note.textContent = "Your email app opened. Send the message and we'll email your key.";
+}));
 
-    function paint(canvas, w, h, field, ramp) {
-      canvas.width = w; canvas.height = h;
-      const ctx = canvas.getContext("2d"), img = ctx.createImageData(w, h), d = img.data, n = ramp.length - 1;
-      for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
-        const [t, a] = field(x, y), i = (y * w + x) * 4;      // t: 0..1 along the ramp, a: 0..1 coverage
-        if (a <= bayer(x + 1, y + 3)) { d[i + 3] = 0; continue; }
-        const k = Math.max(0, Math.min(n, t * n)), lo = Math.floor(k);
-        const c = ramp[Math.min(n, lo + (k - lo > bayer(x, y) ? 1 : 0))];
-        d[i] = c[0]; d[i + 1] = c[1]; d[i + 2] = c[2]; d[i + 3] = 255;
-      }
-      ctx.putImageData(img, 0, 0);
-    }
+/* Header: a quiet trial button once the hero is out of view; on narrow screens a Menu sheet. */
+const bar = document.getElementById("top-bar"), headTrial = bar.querySelector(".head-trial");
+const menuBtn = bar.querySelector(".menu-btn"), sheet = document.getElementById("sheet");
+new IntersectionObserver(([e]) => {
+  const past = !e.isIntersecting;
+  bar.classList.toggle("past-hero", past);
+  headTrial.tabIndex = past ? 0 : -1;
+  headTrial.setAttribute("aria-hidden", past ? "false" : "true");
+}, { rootMargin: "-64px 0px 0px 0px" }).observe(document.getElementById("hero"));
+function setMenu(open, focusBack) {
+  sheet.hidden = !open;
+  menuBtn.setAttribute("aria-expanded", open);
+  if (open) sheet.querySelector("a").focus();
+  else if (focusBack) menuBtn.focus();
+}
+menuBtn.addEventListener("click", () => setMenu(sheet.hidden));
+sheet.addEventListener("click", e => { if (e.target.closest("a")) setMenu(false); });
+document.addEventListener("keydown", e => { if (e.key === "Escape" && !sheet.hidden) setMenu(false, true); });
+document.addEventListener("click", e => { if (!sheet.hidden && !sheet.contains(e.target) && !menuBtn.contains(e.target)) setMenu(false); });
+addEventListener("resize", () => { if (!sheet.hidden && getComputedStyle(menuBtn).display === "none") setMenu(false); });
 
-    // the beam: a band running down-right through the upper right, warped by noise, brightest near its middle
-    const beamRamp = rampOf("beam");   // upper edge orange, then blue, then amber, as in the logo
-    const beamField = (W, H, T) => {
-      const ang = W > H ? 0.62 : 1.0, ca = Math.cos(ang), sa = Math.sin(ang);
-      const cx = W * (W > H ? .7 : .85), cy = H * .3, half = Math.min(W, H) * (W > H ? .3 : .24), diag = Math.hypot(W, H) * .5;
-      return (x, y) => {
-        const dx = x - cx, dy = y - cy, along = dx * ca + dy * sa, across = -dx * sa + dy * ca;
-        const fall = 1 - .5 * (along / diag) ** 2;
-        const warp = (noise(along / 70 + T * .6, across / 18) - .5) * half * .7 + (noise(along / 22 - T, across / 9 + 5) - .5) * half * .25;
-        const s = (across + warp) / (half * fall * (.75 + .5 * noise(along / 45 + 7, T * .3)));   // -1..1 inside
-        const cover = Math.max(0, Math.min(1, (1.35 - Math.abs(s)) / .9)) * Math.max(0, Math.min(1, 1.25 - Math.abs(along) / diag));
-        return [(Math.max(-1.2, Math.min(1.2, s)) / 1.2 + 1) / 2, cover];
-      };
-    };
-    const beam = document.getElementById("beam");
-    const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
-    let W = 0, H = 0, T = 0, last = 0, visible = true;
-    const draw = () => paint(beam, W, H, beamField(W, H, T), beamRamp);
-    const size = () => {
-      const r = beam.getBoundingClientRect(), px = Math.max(3, Math.round(r.height / 300));   // about 300 pixels tall
-      W = Math.ceil(r.width / px); H = Math.ceil(r.height / px); draw();
-    };
-    size();
-    let rs; addEventListener("resize", () => { clearTimeout(rs); rs = setTimeout(size, 150); });
-    new IntersectionObserver(([e]) => { visible = e.isIntersecting; }).observe(beam);
-    if (!still) requestAnimationFrame(function tick(now) {
-      if (visible && !document.hidden && now - last > 90) { T = now / 9000; draw(); last = now; }   // ~11 frames a second
-      requestAnimationFrame(tick);
+/* The race: each rule's saved test results (race.json, from NADNAPS's own reports), drawn as a histogram of what
+   ₹1 lakh became in 1,000 random portfolios, with the rule's own result marked. */
+const RACE = {"cards":{"hi52":{"title":"Near the 52-week high","acts":{"built":{"years":"2012-2017","end":324.8,"beats":0.921,"n":1000,"cagr":21.7,"random":[95.8,107.9,113.1,113.2,116.8,120.4,120.6,122.1,125.6,125.8,126.1,126.2,126.9,127.9,128.5,128.6,129.5,130.3,130.8,131.2,131.4,131.7,133.0,133.3,134.3,134.9,136.0,137.3,137.4,138.1,138.8,139.1,139.2,139.3,139.8,139.9,139.9,140.0,140.4,140.6,140.7,140.7,140.7,142.2,144.3,144.4,145.7,146.2,146.3,146.4,146.8,147.0,147.6,147.6,148.1,149.5,150.1,150.1,151.0,151.5,151.9,152.1,152.2,152.3,152.5,152.5,152.8,154.0,156.0,156.1,156.1,157.2,157.3,157.4,157.4,157.5,157.7,157.8,158.0,158.6,158.7,159.2,159.3,159.6,159.8,160.1,160.3,161.0,161.0,161.1,161.4,161.7,161.8,162.0,162.1,162.2,162.6,162.7,162.9,163.0,163.2,163.3,163.5,163.6,164.0,164.2,164.2,164.3,164.3,164.4,164.5,164.5,164.5,164.6,165.2,165.5,165.7,166.8,166.8,167.0,167.2,167.3,167.5,167.5,167.5,167.6,167.7,168.4,168.6,168.6,168.7,169.2,169.2,169.5,169.5,170.0,170.0,170.3,170.5,170.6,170.7,170.8,171.1,171.2,171.2,171.4,171.5,171.6,171.8,171.8,172.0,172.1,172.2,172.4,172.4,172.6,172.9,173.0,173.5,173.5,173.6,174.0,174.1,174.1,174.5,174.5,174.8,175.5,175.5,175.5,176.0,176.0,176.1,176.3,176.6,176.8,176.8,176.8,176.9,177.1,177.3,177.4,177.5,177.7,177.8,177.9,178.1,178.3,178.7,179.0,179.0,179.1,179.2,179.4,179.5,179.6,179.7,179.9,179.9,179.9,180.0,180.0,180.3,180.5,180.6,180.8,181.0,181.2,181.5,181.7,181.8,181.8,182.3,182.3,182.7,183.0,183.7,183.8,185.1,185.3,185.4,185.4,185.7,185.8,185.9,185.9,186.0,186.3,186.4,186.9,186.9,187.1,187.3,187.5,187.6,187.6,187.6,187.8,187.8,187.8,188.0,188.2,188.4,189.1,189.3,189.3,189.4,189.5,189.5,189.5,189.6,189.8,189.9,189.9,190.0,190.0,190.2,190.3,190.4,190.5,190.5,191.0,191.0,191.1,191.1,191.6,191.6,191.9,192.4,192.5,192.5,192.5,192.5,192.6,192.6,192.7,193.2,193.2,193.3,193.5,193.6,193.8,193.9,194.0,194.0,194.1,194.3,194.5,195.0,195.0,195.1,195.2,195.3,195.3,195.4,195.7,195.7,196.1,196.1,196.2,196.3,196.4,196.4,196.6,196.6,196.8,196.9,197.2,197.3,197.3,197.7,197.7,197.7,197.9,198.6,199.0,199.1,199.2,199.3,199.3,199.4,199.6,199.8,199.8,199.9,200.6,200.6,201.3,201.5,201.6,201.6,201.7,201.8,202.0,202.1,202.4,202.9,203.1,203.1,203.4,203.5,203.7,203.8,204.0,204.5,204.5,204.8,204.8,204.9,204.9,205.0,205.2,205.4,205.6,205.9,206.0,206.1,206.2,206.4,206.5,206.6,206.6,206.8,207.0,207.0,207.0,207.0,207.1,207.3,207.4,207.5,207.7,207.7,207.9,208.1,208.1,208.2,208.3,208.3,208.5,208.9,208.9,209.0,209.0,209.2,209.4,209.5,209.5,209.6,209.7,209.7,209.7,209.7,209.8,209.8,210.5,210.6,210.9,211.0,211.0,211.2,211.3,211.9,212.1,212.2,212.5,212.7,212.7,213.1,213.2,213.7,214.0,214.2,214.3,214.4,214.5,214.6,214.6,215.2,215.4,215.4,215.8,215.9,215.9,216.1,216.2,216.3,216.5,216.6,216.7,216.7,216.8,216.9,217.0,217.1,217.3,217.4,217.5,217.6,217.7,217.7,217.8,218.2,218.7,218.9,218.9,219.1,219.7,219.8,219.8,220.0,220.2,220.4,220.6,220.6,220.8,220.8,220.9,221.4,221.5,221.5,221.5,221.6,221.8,221.8,221.8,222.0,222.1,222.2,222.6,222.7,222.7,223.2,223.6,223.9,224.0,224.2,224.2,224.3,224.3,224.4,224.6,224.6,224.7,224.7,224.8,225.0,225.3,225.5,226.1,226.3,226.6,226.6,226.6,226.6,226.7,226.8,226.9,227.2,227.2,227.2,227.3,227.8,227.9,227.9,228.3,228.5,228.6,228.8,228.8,229.1,229.2,229.2,229.3,229.4,229.8,230.0,230.1,230.1,230.1,230.5,230.5,230.6,231.0,231.0,231.0,231.3,231.6,231.9,232.2,232.2,232.3,232.3,232.4,232.4,232.6,232.7,232.7,232.8,232.9,233.2,233.3,233.5,233.6,233.6,233.8,233.9,234.1,234.3,234.4,234.5,234.5,234.5,234.6,234.7,235.0,235.0,235.0,235.5,235.5,235.6,235.6,235.6,235.7,236.1,236.2,236.6,236.7,236.8,236.8,236.9,237.4,237.6,237.8,237.9,238.2,238.3,238.4,238.5,238.5,238.7,238.8,239.3,239.3,239.3,239.5,239.7,239.8,239.8,240.2,240.2,240.2,240.3,240.3,240.3,240.5,240.8,240.8,240.9,241.0,241.0,241.8,242.0,242.0,242.3,243.0,243.2,243.3,243.3,243.5,243.9,243.9,244.0,244.3,244.5,244.5,244.5,244.8,244.9,245.2,245.3,245.4,245.4,245.5,245.8,245.9,245.9,246.2,246.3,246.4,246.9,246.9,246.9,246.9,246.9,247.1,247.2,247.3,247.5,247.7,248.1,248.3,248.5,248.5,248.5,248.6,248.9,248.9,249.0,249.4,249.4,249.4,249.6,249.6,249.8,249.8,249.9,250.0,250.3,250.3,250.4,250.4,250.8,250.9,251.0,251.0,251.2,251.2,251.2,251.7,251.8,251.8,251.8,251.8,251.9,251.9,252.1,252.2,252.2,252.3,252.3,252.6,253.0,253.0,253.4,253.6,253.8,253.9,254.0,254.4,254.7,254.7,255.1,255.3,255.6,256.1,256.1,256.1,256.5,256.5,256.6,256.6,256.6,256.9,257.6,257.6,257.6,257.7,257.7,257.8,258.2,258.5,258.7,258.9,258.9,259.0,259.0,259.3,259.3,259.5,259.5,259.8,260.1,260.3,260.5,261.1,261.1,261.3,261.3,261.3,261.4,261.7,261.9,261.9,261.9,262.2,262.3,262.3,262.3,262.5,262.5,262.7,262.7,262.7,263.5,263.7,263.8,264.4,264.5,264.6,264.8,264.9,265.0,265.2,265.2,265.4,265.4,265.6,265.6,266.0,266.0,266.5,266.9,267.1,267.1,267.2,267.3,267.3,267.5,267.9,268.1,268.6,268.6,268.7,268.8,269.5,269.5,269.8,269.9,269.9,270.2,270.6,271.0,271.6,271.7,271.7,271.8,271.8,271.8,272.0,272.1,272.4,272.7,272.9,273.4,273.5,273.5,273.6,274.1,274.2,274.5,274.7,274.9,275.0,275.2,275.3,275.9,276.7,276.8,277.1,277.1,277.3,277.5,277.7,277.8,278.2,279.5,279.5,279.7,279.8,280.1,280.4,280.5,280.5,280.5,280.6,282.8,283.6,283.8,284.3,284.8,284.9,284.9,284.9,285.2,285.3,285.3,285.5,285.6,286.1,286.8,286.9,286.9,287.1,287.8,288.1,288.9,290.5,290.8,291.6,291.9,292.0,292.2,292.9,292.9,293.2,294.1,294.2,294.4,294.4,294.4,294.8,294.8,294.9,295.7,295.7,295.7,295.7,295.8,296.3,296.6,298.5,298.5,299.8,299.8,300.0,300.3,301.0,301.3,301.3,301.9,302.1,303.1,304.4,305.0,305.4,305.7,307.2,307.6,307.9,308.0,308.0,308.6,308.9,308.9,310.0,310.5,312.8,313.6,313.9,313.9,314.2,314.6,315.0,315.1,315.3,316.2,317.0,317.1,317.6,318.1,319.5,320.6,321.7,322.8,323.0,323.6,323.8,323.8,324.3,324.3,325.5,325.7,325.7,327.8,328.3,329.1,329.9,330.0,330.2,330.2,330.9,331.3,331.8,332.0,332.6,334.1,335.4,337.1,337.1,337.6,339.4,340.1,340.9,341.2,342.2,343.4,343.6,344.1,346.2,348.8,349.1,350.0,353.0,353.2,355.6,356.0,356.1,356.1,356.3,356.5,359.8,360.6,365.6,366.4,366.4,368.4,368.7,369.3,371.1,371.4,374.1,374.8,377.0,377.2,377.9,379.3,381.2,383.0,384.1,386.7,397.1,397.1,401.7,402.3,402.5,403.6,404.0,409.2,410.9,411.1,416.6,420.8,421.8,438.1,454.3,455.0,459.9,499.0,505.0]},"unseen":{"years":"2018-2021","end":112.7,"beats":0.254,"n":1000,"cagr":3.0,"random":[70.3,71.0,72.5,74.1,74.1,74.2,74.8,77.6,77.8,77.9,78.3,78.4,78.5,79.5,80.0,80.1,80.4,80.6,80.6,80.9,81.3,81.3,81.6,81.7,82.0,82.0,82.1,82.3,82.3,83.0,83.8,83.9,84.7,85.8,85.9,86.4,86.8,87.0,87.7,88.2,88.7,88.8,89.0,89.2,89.3,89.7,89.9,90.5,91.3,91.5,91.5,91.6,91.6,91.7,91.9,92.0,92.3,92.4,92.5,92.5,92.7,92.7,92.8,92.8,93.0,93.1,93.1,93.2,93.2,93.3,93.3,93.4,93.6,94.2,94.3,94.4,94.5,94.5,95.4,95.4,95.6,95.9,96.1,96.3,96.4,96.8,97.0,97.0,97.0,97.1,97.1,97.1,97.2,97.4,97.5,97.5,97.5,97.5,97.7,97.8,97.9,97.9,97.9,98.1,98.2,98.2,98.3,98.3,98.4,98.7,98.8,98.8,99.0,99.2,99.2,99.4,99.5,99.7,100.0,100.0,100.2,100.5,100.6,101.0,101.0,101.1,101.1,101.2,101.4,101.5,101.8,102.4,102.5,102.5,102.6,102.6,102.7,102.7,102.8,103.1,103.2,103.2,103.2,103.3,103.4,103.4,103.5,103.6,103.6,103.6,103.9,104.2,104.3,104.4,104.4,104.5,104.6,104.6,104.6,104.7,104.8,104.8,104.8,104.8,105.0,105.3,105.5,105.5,105.6,105.7,105.8,105.9,106.0,106.1,106.4,106.4,106.6,106.6,106.8,106.8,107.2,107.3,107.3,107.4,107.4,107.4,107.5,107.7,107.7,107.7,107.8,107.8,107.8,108.2,108.2,108.3,108.5,108.6,108.7,108.8,108.8,108.9,109.1,109.2,109.3,109.4,109.5,109.7,109.7,109.7,109.8,109.8,109.8,110.0,110.0,110.0,110.1,110.1,110.2,110.5,110.6,110.6,110.6,110.7,110.9,110.9,110.9,111.0,111.0,111.1,111.1,111.2,111.3,111.5,111.5,111.6,111.8,111.8,111.9,111.9,112.0,112.0,112.0,112.1,112.1,112.1,112.2,112.3,112.3,112.3,112.5,112.5,112.6,112.6,112.7,112.8,112.9,112.9,113.1,113.1,113.2,113.3,113.4,113.5,113.5,113.5,113.6,113.7,113.8,114.0,114.1,114.2,114.3,114.4,114.5,114.6,114.7,114.8,114.9,114.9,115.1,115.2,115.2,115.2,115.3,115.3,115.7,115.8,115.8,115.8,115.9,116.0,116.0,116.1,116.2,116.2,116.3,116.3,116.4,116.4,116.4,116.5,116.5,116.6,116.6,116.7,116.7,116.7,116.8,116.9,117.0,117.0,117.1,117.1,117.2,117.3,117.3,117.3,117.5,117.5,117.5,117.7,117.7,117.8,117.8,117.8,117.8,117.8,117.9,118.0,118.0,118.0,118.1,118.2,118.2,118.3,118.5,118.5,118.5,118.6,118.6,118.7,118.7,118.7,118.8,118.8,118.8,118.8,118.9,118.9,118.9,119.2,119.2,119.3,119.3,119.5,119.5,119.5,119.6,119.6,119.7,119.7,119.7,119.8,119.8,119.8,119.8,119.9,119.9,120.0,120.1,120.1,120.2,120.3,120.4,120.4,120.5,120.5,120.5,120.6,120.6,120.7,120.7,120.8,120.8,120.8,120.8,121.2,121.2,121.2,121.3,121.3,121.4,121.5,121.5,121.5,121.6,121.7,121.8,121.8,121.9,122.1,122.1,122.1,122.1,122.2,122.2,122.3,122.3,122.3,122.3,122.3,122.4,122.5,122.5,122.7,122.7,122.7,122.7,122.8,122.9,122.9,123.1,123.1,123.1,123.2,123.2,123.3,123.4,123.4,123.4,123.5,123.7,123.9,124.1,124.1,124.1,124.2,124.4,124.4,124.4,124.5,124.5,124.5,124.7,124.7,124.7,124.8,124.9,125.0,125.2,125.3,125.3,125.4,125.4,125.5,125.6,125.6,125.6,125.7,125.7,125.7,125.8,125.9,126.1,126.2,126.2,126.4,126.4,126.4,126.4,126.5,126.5,126.5,126.5,126.6,126.6,126.7,126.7,126.7,126.7,126.8,126.8,126.8,126.9,127.0,127.0,127.1,127.2,127.2,127.3,127.3,127.3,127.4,127.4,127.5,127.5,127.7,127.7,127.9,128.0,128.1,128.2,128.2,128.3,128.5,128.5,128.6,128.6,128.6,128.7,128.7,128.8,129.0,129.0,129.1,129.3,129.3,129.5,129.7,129.7,129.7,129.9,129.9,129.9,130.0,130.1,130.1,130.1,130.2,130.2,130.3,130.4,130.4,130.5,130.7,130.7,130.8,130.8,130.8,130.9,130.9,131.0,131.0,131.0,131.1,131.1,131.1,131.2,131.3,131.3,131.5,131.6,131.7,131.8,131.8,131.8,131.8,131.9,132.0,132.0,132.3,132.4,132.4,132.4,132.6,132.6,132.8,132.8,132.8,133.0,133.2,133.3,133.3,133.4,133.7,133.8,134.2,134.2,134.2,134.3,134.3,134.4,134.4,134.6,134.6,134.6,134.7,134.8,134.8,134.8,134.9,135.1,135.1,135.1,135.2,135.3,135.3,135.3,135.5,135.5,135.7,135.8,135.8,135.9,135.9,135.9,135.9,136.3,136.3,136.3,136.5,136.5,136.6,136.7,136.7,136.8,136.8,136.9,136.9,137.0,137.1,137.1,137.2,137.3,137.4,137.4,137.4,137.4,137.4,137.6,137.6,137.6,137.7,137.7,137.8,137.9,137.9,138.1,138.2,138.2,138.2,138.2,138.2,138.3,138.3,138.3,138.4,138.5,138.5,138.5,138.6,138.7,138.7,138.7,138.8,138.9,138.9,139.1,139.1,139.2,139.3,139.4,139.4,139.4,139.5,139.5,139.6,139.8,140.0,140.1,140.1,140.2,140.6,140.7,140.7,140.7,140.7,140.8,141.1,141.1,141.1,141.2,141.3,141.3,141.3,141.3,141.4,141.6,141.6,141.9,141.9,142.0,142.0,142.0,142.2,142.3,142.3,142.4,142.6,142.7,142.8,142.9,142.9,143.0,143.0,143.0,143.0,143.1,143.4,143.5,143.5,143.6,143.7,143.8,143.9,143.9,144.1,144.2,144.2,144.2,144.6,144.6,144.7,144.9,144.9,145.0,145.1,145.1,145.2,145.3,145.3,145.3,145.3,145.4,145.4,145.4,145.5,145.6,145.9,145.9,145.9,146.1,146.1,146.6,146.9,147.1,147.2,147.3,147.3,147.5,147.6,147.7,147.9,148.0,148.4,148.4,148.6,148.7,148.7,148.8,148.8,149.0,149.0,149.1,149.3,149.3,149.4,149.4,149.5,149.5,149.5,149.6,149.7,149.8,149.8,149.8,149.8,150.0,150.0,150.1,150.3,150.7,150.9,151.0,151.5,151.5,151.5,151.8,151.8,151.9,152.1,152.1,152.1,152.3,152.5,152.6,152.7,153.1,153.3,153.6,153.6,154.0,154.0,154.2,154.3,154.3,154.3,154.3,154.4,154.6,154.7,154.8,154.9,155.0,155.0,155.1,155.3,155.3,155.8,156.3,156.5,156.6,156.7,157.1,157.2,157.4,158.0,158.3,158.4,158.9,159.1,159.2,159.2,159.7,160.1,160.1,160.4,160.6,160.6,160.9,161.4,161.4,161.8,162.2,162.9,163.0,163.2,163.3,163.4,163.6,163.6,163.7,163.7,163.9,164.0,164.0,164.2,164.8,164.8,165.0,165.1,165.1,165.3,165.4,165.5,165.8,165.9,165.9,165.9,166.1,166.2,166.8,167.0,167.1,167.1,167.1,167.2,167.4,167.5,167.5,167.5,167.7,167.7,167.8,168.2,168.3,168.4,168.5,168.6,169.2,169.3,169.3,169.5,169.9,170.1,170.5,171.2,171.3,171.6,171.8,171.8,172.3,172.4,172.4,172.4,172.5,172.7,172.8,172.8,172.9,173.1,173.6,173.7,173.9,174.2,174.2,174.9,175.1,175.3,175.5,176.6,176.7,177.0,177.9,178.0,178.0,178.4,178.4,178.7,178.8,179.3,179.6,179.6,179.9,180.5,181.1,181.3,181.4,182.1,182.3,182.3,182.3,182.8,182.9,183.8,184.0,184.1,184.7,185.9,186.8,186.9,187.2,187.5,187.6,189.4,190.5,190.5,190.7,190.9,191.1,191.1,191.2,191.5,191.8,192.9,193.1,193.2,193.4,193.8,194.7,195.8,196.0,196.3,197.4,197.5,198.9,199.5,199.6,200.6,201.7,201.9,202.0,202.6,203.6,206.1,208.5,209.0,209.9,211.9,212.4,213.4,213.8,216.3,216.7,217.8,220.7,221.0,229.9,299.4]}}},"turtle":{"title":"Turtle breakout","acts":{"built":{"years":"2012-2017","end":221.5,"beats":0.378,"n":1000,"cagr":14.2,"random":[118.3,127.3,128.8,129.2,133.8,134.6,135.3,137.4,140.2,141.1,144.4,144.7,144.9,146.8,148.7,149.8,152.3,155.1,155.3,155.3,155.9,156.4,156.5,157.4,158.7,159.2,159.8,160.2,160.2,160.3,160.4,161.0,161.1,161.3,161.6,162.4,162.4,163.0,164.1,164.3,164.5,164.5,165.1,165.4,166.2,166.3,166.9,167.1,167.3,167.5,167.7,168.0,168.8,169.1,169.7,170.5,170.6,172.0,172.4,173.2,173.8,173.9,174.1,174.4,174.6,174.8,175.0,175.2,175.2,175.3,175.5,175.8,175.8,176.6,176.7,176.8,177.1,177.3,177.5,177.6,177.6,177.8,178.2,178.2,178.4,178.5,178.6,178.8,178.9,180.1,180.2,180.8,181.1,181.1,181.4,181.5,181.7,181.9,181.9,181.9,182.0,182.1,182.2,182.4,182.5,182.6,182.7,182.8,182.9,182.9,183.2,183.4,183.5,183.5,183.6,183.8,184.0,184.4,184.7,184.8,184.8,184.9,185.0,185.1,185.1,185.1,185.3,185.4,185.5,185.5,185.6,185.6,185.9,186.0,186.0,186.1,186.4,186.5,186.9,187.1,187.6,187.6,187.9,188.2,188.7,188.7,188.7,188.8,188.8,188.8,188.9,188.9,189.0,189.2,189.4,189.4,189.4,189.5,189.7,189.9,190.3,190.3,190.6,190.8,190.8,191.0,191.2,191.7,191.8,191.9,192.2,192.8,193.0,193.3,193.4,193.6,193.7,193.7,194.1,194.1,194.1,194.5,194.5,194.6,194.9,194.9,195.0,195.6,196.0,196.4,196.4,196.4,196.4,196.5,197.1,197.2,197.3,197.4,197.4,197.8,197.8,197.9,197.9,198.3,198.3,198.6,198.6,198.7,198.9,199.3,199.4,199.4,199.5,199.7,199.8,200.0,200.5,200.6,200.9,201.1,201.3,201.3,201.5,201.6,202.0,202.1,202.3,202.3,202.5,202.6,202.7,202.8,202.9,203.7,204.0,204.1,204.2,204.4,204.5,204.8,205.0,205.1,205.1,205.2,205.4,205.5,205.6,205.6,205.6,205.6,205.7,206.1,206.2,206.2,206.4,206.8,207.0,207.1,207.3,207.4,207.4,207.5,207.7,207.8,207.8,207.8,208.1,208.2,208.2,208.2,208.3,208.3,208.3,208.6,208.6,208.7,208.7,209.0,209.3,209.3,209.4,209.4,209.5,209.6,209.7,209.7,209.8,209.8,210.3,210.3,210.6,210.8,210.8,210.8,210.9,211.3,211.4,211.4,211.4,211.5,211.7,212.1,212.2,212.4,212.4,212.8,212.8,213.0,213.7,213.9,214.1,214.1,214.1,214.3,214.4,214.5,214.5,214.8,214.8,214.9,215.0,215.1,215.3,215.3,215.3,215.5,215.5,215.7,215.9,216.1,216.2,216.3,216.3,216.7,217.0,217.0,217.1,217.4,217.4,217.4,217.7,217.7,217.7,217.9,218.1,218.4,218.5,218.7,218.7,218.9,218.9,218.9,219.1,219.3,219.3,219.4,219.6,219.7,219.9,219.9,220.0,220.1,220.1,220.2,220.4,220.4,220.5,220.7,220.7,220.8,220.9,220.9,220.9,221.1,221.2,221.4,221.4,221.4,221.6,221.6,221.6,222.1,222.1,222.1,222.2,222.8,222.8,223.0,223.0,223.0,223.2,223.3,223.4,223.6,223.7,223.7,223.9,224.0,224.0,224.2,224.2,224.2,224.2,224.4,224.6,224.7,225.2,225.7,225.9,226.2,226.3,226.3,226.4,226.4,226.6,226.7,226.7,226.7,227.0,227.0,227.2,227.2,227.6,228.2,228.2,228.2,228.3,228.5,228.6,228.7,228.9,229.2,229.2,229.2,229.4,229.9,230.0,230.1,230.3,230.3,230.4,231.0,231.1,231.1,231.1,231.2,231.2,231.3,231.5,231.7,231.7,231.8,231.8,231.9,232.1,232.2,232.2,232.2,232.3,232.3,232.4,232.4,232.8,232.8,232.9,233.2,233.4,233.4,233.4,233.4,234.0,234.1,234.1,234.5,235.5,235.5,235.6,235.6,235.7,235.8,236.1,236.1,236.6,236.6,236.8,236.8,237.2,237.4,237.4,237.6,237.6,237.9,237.9,238.0,238.2,238.3,238.3,238.3,238.4,238.4,238.8,238.8,238.9,239.0,239.5,239.7,239.9,240.0,240.0,240.2,240.2,240.4,240.4,240.4,240.5,240.8,241.0,241.6,242.4,242.4,242.7,243.0,243.2,243.2,243.3,243.3,243.4,243.4,243.5,243.5,243.7,243.8,244.0,244.2,244.3,244.3,244.3,244.3,244.4,244.5,244.7,244.9,245.2,245.2,245.5,245.5,245.8,245.8,246.1,246.3,246.3,246.4,246.4,246.6,246.8,247.2,247.3,247.7,247.7,247.7,248.0,248.1,248.2,248.3,248.5,248.7,248.9,249.0,249.4,249.5,249.6,249.8,249.9,250.0,250.1,250.1,250.3,250.4,250.4,250.4,250.5,250.8,250.8,250.8,251.3,251.7,251.9,252.1,252.1,252.1,252.1,252.1,252.2,252.6,252.7,252.9,252.9,253.1,253.2,253.4,253.5,253.5,253.6,253.6,253.9,254.2,254.4,254.4,254.5,254.7,254.8,254.8,255.2,255.2,255.5,255.9,255.9,256.0,256.2,256.4,256.4,256.6,256.8,257.3,257.4,257.6,257.6,257.6,257.7,257.8,257.8,258.0,258.1,258.2,258.4,258.5,258.5,258.5,258.5,258.6,258.9,259.1,259.1,259.3,259.3,259.3,259.4,259.7,259.8,259.9,259.9,260.1,260.1,260.2,260.2,260.3,260.3,261.0,261.0,261.0,261.1,261.1,261.1,261.5,261.7,261.7,261.7,261.8,262.1,262.1,262.3,262.3,262.5,262.5,262.6,262.9,263.1,263.3,263.3,263.8,263.8,263.9,264.1,264.5,264.5,264.5,265.2,265.3,265.3,265.4,265.4,265.6,265.6,265.6,266.0,266.1,266.1,266.1,266.4,266.5,266.6,266.8,266.9,267.1,267.1,267.1,267.1,267.3,267.6,267.7,267.9,267.9,267.9,268.6,268.7,268.7,268.7,269.1,269.4,269.4,269.6,269.9,270.3,270.3,270.5,270.6,270.6,270.9,270.9,271.0,271.3,271.3,271.4,271.6,271.6,271.7,271.8,271.8,272.4,272.4,272.5,272.5,272.7,272.9,273.2,273.2,273.4,273.4,273.4,273.4,273.6,273.6,274.1,274.3,274.3,274.7,274.7,274.9,274.9,275.0,275.0,275.0,275.2,275.4,275.4,276.0,276.1,276.4,276.7,276.8,277.0,277.0,277.1,277.5,277.7,277.8,277.8,278.1,278.2,278.4,278.5,278.9,279.2,279.4,279.7,279.8,280.2,280.4,280.4,280.9,280.9,281.1,281.2,281.8,281.9,282.1,282.5,282.6,282.9,282.9,283.1,284.1,284.2,284.3,284.5,284.9,285.1,285.1,285.3,285.6,285.9,286.3,286.6,286.6,286.6,286.9,287.1,287.2,287.4,287.4,287.4,287.5,287.6,287.8,287.9,288.2,288.5,288.7,288.8,289.4,289.8,290.1,290.1,290.1,290.3,290.5,290.7,290.7,290.8,291.0,291.1,291.1,291.4,291.6,291.6,291.7,291.9,291.9,291.9,292.4,292.4,292.4,292.7,293.0,293.3,294.4,294.4,294.5,295.4,295.7,296.0,296.7,296.7,297.2,297.3,297.3,297.3,297.6,297.8,298.1,298.1,298.2,298.7,298.8,298.9,298.9,299.1,299.2,300.6,300.9,301.0,301.0,301.2,301.5,301.5,301.5,301.6,301.8,302.5,303.6,303.8,303.9,304.1,304.2,304.4,305.0,305.4,305.6,306.6,306.9,307.2,308.2,308.8,309.1,309.2,309.7,310.5,310.6,311.1,311.1,311.2,311.2,311.7,312.0,312.8,313.9,314.0,314.2,314.6,315.0,315.9,316.4,316.4,316.4,316.5,316.8,317.1,318.4,318.4,318.4,318.7,319.0,319.2,319.7,320.0,320.9,320.9,321.1,323.3,324.1,324.6,324.6,324.9,325.1,325.2,326.0,326.0,326.2,327.3,328.4,328.8,329.1,329.4,329.6,329.7,329.9,330.9,330.9,330.9,333.8,333.8,334.0,334.0,334.9,336.1,336.4,337.1,337.1,337.9,337.9,341.2,342.2,342.2,344.1,344.1,346.6,348.6,350.5,353.2,353.4,354.2,354.4,354.8,356.3,358.7,359.6,362.6,371.1,373.9,381.3,381.3,382.6,383.2,385.0,387.8,390.8,397.9,402.8,452.0,457.1]}}},"rsi2":{"title":"RSI(2) dip buying","acts":{"built":{"years":"2012-2017","end":126.6,"beats":0.102,"n":1000,"cagr":4.0,"random":[100.5,103.3,103.3,103.3,104.8,106.0,106.5,106.5,106.9,108.4,108.4,109.8,109.8,110.2,111.9,112.2,112.2,112.3,113.1,113.5,113.5,114.0,115.1,115.4,116.1,116.3,116.6,116.6,116.8,116.8,117.0,117.2,117.2,117.2,117.6,117.7,117.8,118.1,118.4,118.5,118.9,119.1,119.2,119.3,119.5,119.6,119.8,120.0,120.1,120.1,120.3,120.5,120.8,120.8,120.9,120.9,121.0,121.2,121.3,121.3,121.4,121.6,121.6,121.9,122.0,122.2,122.4,122.5,122.5,122.6,122.6,122.6,122.7,122.7,122.8,122.8,123.2,123.7,123.9,124.0,124.0,124.4,124.4,124.6,124.7,124.9,125.0,125.1,125.2,125.3,125.4,125.5,125.5,125.6,126.0,126.0,126.0,126.1,126.1,126.1,126.2,126.3,126.9,127.1,127.1,127.1,127.2,127.3,127.3,127.4,127.5,127.5,127.5,127.6,127.6,127.7,127.7,127.7,127.7,127.8,127.8,127.9,127.9,127.9,128.0,128.0,128.0,128.2,128.2,128.2,128.3,128.3,128.4,128.4,128.5,128.6,128.6,128.7,128.7,128.7,128.8,128.8,128.9,129.0,129.0,129.0,129.1,129.2,129.3,129.4,129.4,129.6,129.6,129.6,129.7,129.9,129.9,129.9,130.2,130.2,130.3,130.3,130.3,130.4,130.4,130.5,130.5,130.6,130.6,130.8,131.0,131.0,131.0,131.1,131.1,131.1,131.2,131.4,131.4,131.4,131.7,131.7,131.8,132.0,132.0,132.2,132.5,132.5,132.6,132.7,133.2,133.2,133.3,133.3,133.3,133.4,133.4,133.4,133.5,133.5,133.7,133.7,133.7,133.8,133.8,133.9,133.9,134.0,134.1,134.1,134.1,134.3,134.3,134.3,134.4,134.6,134.7,134.7,134.8,134.9,134.9,134.9,135.1,135.1,135.2,135.2,135.2,135.2,135.2,135.6,135.7,135.8,135.9,136.0,136.0,136.0,136.1,136.1,136.1,136.2,136.2,136.3,136.3,136.3,136.4,136.4,136.4,136.5,136.5,136.7,136.7,136.7,136.7,136.8,136.8,136.9,137.0,137.0,137.1,137.2,137.2,137.3,137.4,137.4,137.5,137.6,137.6,137.6,137.6,137.7,137.7,137.7,137.7,137.8,137.8,138.0,138.0,138.0,138.0,138.1,138.1,138.2,138.4,138.4,138.4,138.5,138.5,138.5,138.6,138.6,138.6,138.7,138.7,138.8,138.8,138.8,138.9,139.1,139.1,139.4,139.6,139.6,139.7,139.8,139.9,139.9,140.0,140.1,140.2,140.2,140.3,140.3,140.3,140.3,140.3,140.4,140.4,140.7,140.8,140.8,140.9,141.0,141.0,141.0,141.1,141.1,141.2,141.2,141.2,141.2,141.3,141.4,141.5,141.6,141.6,141.6,141.8,141.8,141.8,141.9,142.1,142.1,142.1,142.3,142.4,142.5,142.5,142.5,142.5,142.7,142.7,142.7,142.8,142.9,142.9,143.0,143.0,143.0,143.1,143.1,143.1,143.1,143.3,143.3,143.3,143.3,143.4,143.4,143.5,143.5,143.5,143.5,143.5,143.6,143.6,143.6,143.6,143.6,143.7,144.0,144.0,144.0,144.0,144.1,144.1,144.1,144.1,144.1,144.1,144.3,144.3,144.3,144.3,144.4,144.4,144.4,144.4,144.4,144.4,144.6,144.6,144.6,144.7,144.8,144.8,144.8,144.9,144.9,145.0,145.1,145.2,145.2,145.2,145.2,145.2,145.3,145.3,145.5,145.5,145.6,145.6,145.7,145.7,145.8,145.9,146.2,146.2,146.2,146.2,146.3,146.3,146.4,146.5,146.5,146.5,146.7,146.7,146.7,146.8,146.8,146.8,146.9,146.9,147.1,147.3,147.4,147.4,147.5,147.6,147.6,147.6,147.6,147.6,147.7,147.9,147.9,148.1,148.4,148.5,148.5,148.5,148.5,148.5,148.5,148.6,148.6,148.7,148.7,148.7,148.9,149.0,149.1,149.1,149.2,149.4,149.4,149.4,149.4,149.5,149.5,149.5,149.7,149.7,149.8,149.8,149.9,150.0,150.1,150.1,150.2,150.4,150.4,150.4,150.5,150.5,150.6,150.6,150.7,150.8,151.0,151.1,151.1,151.2,151.3,151.4,151.4,151.5,151.5,151.7,151.7,151.7,151.8,151.8,151.9,151.9,152.2,152.2,152.2,152.2,152.2,152.3,152.3,152.3,152.4,152.4,152.5,152.5,152.5,152.6,152.6,152.6,152.7,152.8,152.8,152.9,153.0,153.0,153.0,153.1,153.1,153.2,153.2,153.2,153.3,153.3,153.3,153.4,153.4,153.4,153.4,153.6,153.7,153.8,153.8,154.0,154.1,154.1,154.1,154.2,154.2,154.2,154.3,154.3,154.3,154.3,154.4,154.4,154.5,154.5,154.5,154.6,154.6,154.7,154.7,154.9,154.9,155.0,155.1,155.2,155.2,155.2,155.2,155.3,155.3,155.3,155.3,155.3,155.3,155.4,155.5,155.5,155.7,155.7,155.9,156.0,156.1,156.1,156.1,156.2,156.2,156.3,156.4,156.4,156.4,156.4,156.5,156.5,156.5,156.6,156.9,157.0,157.0,157.1,157.2,157.2,157.3,157.4,157.6,157.6,157.6,157.7,157.8,157.9,157.9,157.9,157.9,158.0,158.0,158.1,158.2,158.2,158.4,158.5,158.6,158.6,158.7,158.7,158.7,158.7,158.8,158.8,158.8,159.0,159.2,159.2,159.3,159.3,159.4,159.5,159.5,159.7,159.8,159.8,160.3,160.4,160.5,160.5,160.6,160.7,160.8,161.0,161.1,161.2,161.4,161.4,161.5,161.6,161.6,161.7,161.8,161.8,161.8,161.9,162.0,162.0,162.0,162.1,162.2,162.2,162.2,162.3,162.4,162.5,162.6,162.7,162.7,162.7,162.7,162.8,162.8,162.8,162.9,163.0,163.1,163.3,163.4,163.5,163.5,163.6,163.6,163.6,163.7,163.7,163.8,163.8,163.9,164.0,164.0,164.0,164.2,164.3,164.4,164.5,164.5,164.5,164.6,164.6,164.7,164.8,164.9,164.9,165.0,165.0,165.0,165.6,165.7,165.8,166.0,166.1,166.2,166.4,166.4,166.4,166.5,166.7,166.8,166.9,167.1,167.2,167.3,167.4,167.5,167.5,167.6,167.6,167.7,167.8,167.9,167.9,167.9,168.1,168.1,168.3,168.3,168.3,168.4,168.4,168.5,168.7,168.7,168.9,169.0,169.0,169.0,169.0,169.2,169.2,169.3,169.4,169.6,169.6,169.6,169.7,169.7,169.8,170.2,170.2,170.3,170.3,170.5,170.6,170.6,170.6,170.8,170.8,170.8,170.8,170.9,171.0,171.1,171.1,171.2,171.2,171.2,171.3,171.3,171.4,171.4,171.4,171.4,171.6,171.6,171.7,171.8,171.9,171.9,171.9,172.0,172.1,172.4,172.4,172.5,172.5,172.5,172.6,172.7,172.8,173.0,173.0,173.0,173.0,173.1,173.1,173.3,173.3,173.3,173.4,173.6,173.8,173.8,173.8,173.9,174.0,174.0,174.2,174.3,174.4,174.4,174.7,174.8,174.8,175.0,175.0,175.1,175.6,175.6,175.8,175.9,176.0,176.0,176.1,176.2,176.4,176.5,176.5,176.7,176.9,177.0,177.6,177.8,178.0,178.0,178.1,178.2,178.3,178.4,178.4,178.9,179.0,179.1,179.2,179.2,179.6,179.6,179.6,179.7,179.8,179.9,179.9,180.1,180.2,180.2,180.3,180.4,180.5,180.5,180.5,181.0,181.0,181.1,181.2,181.2,181.2,181.6,181.7,181.7,182.0,182.2,182.3,182.4,182.5,182.6,182.7,182.8,182.9,183.3,183.4,183.6,183.8,183.8,183.9,184.0,184.0,184.3,184.4,184.4,184.8,184.8,185.0,185.0,185.3,185.3,185.5,185.5,185.5,185.7,185.8,185.9,186.0,186.0,186.2,186.2,186.4,186.6,186.6,186.9,187.0,187.3,187.3,187.9,187.9,188.1,188.6,188.7,188.9,189.0,189.1,189.3,189.3,189.8,189.8,190.1,190.2,191.1,191.6,191.6,191.8,192.3,192.9,192.9,193.1,193.2,193.2,194.3,194.7,195.0,195.4,195.7,196.0,196.1,196.1,196.1,196.2,196.4,196.6,197.9,198.0,198.1,200.1,201.7,203.0,203.9,205.6,208.9,208.9,209.0,211.9,213.1,213.9,214.0,214.0,215.5,215.9,216.2,217.0,217.3,226.0,234.3,238.4,242.5]}}},"mastack":{"title":"Moving-average stack","acts":{"built":{"years":"2012-2017","end":175.0,"beats":0.351,"n":1000,"cagr":9.8,"random":[170.0,170.2,170.5,170.8,170.8,170.9,170.9,171.0,171.0,171.0,171.1,171.1,171.2,171.2,171.3,171.3,171.4,171.4,171.4,171.4,171.4,171.5,171.5,171.6,171.6,171.6,171.6,171.8,171.8,171.8,171.9,171.9,171.9,171.9,171.9,171.9,172.0,172.0,172.0,172.0,172.0,172.0,172.0,172.1,172.1,172.1,172.1,172.1,172.1,172.1,172.1,172.1,172.1,172.1,172.2,172.2,172.2,172.3,172.3,172.3,172.3,172.4,172.4,172.4,172.4,172.5,172.5,172.5,172.5,172.5,172.6,172.6,172.6,172.6,172.6,172.6,172.6,172.6,172.7,172.7,172.7,172.7,172.7,172.7,172.7,172.7,172.7,172.7,172.7,172.8,172.8,172.8,172.8,172.8,172.8,172.8,172.8,172.8,172.8,172.9,172.9,172.9,172.9,172.9,173.0,173.0,173.0,173.0,173.0,173.0,173.0,173.0,173.0,173.1,173.1,173.1,173.1,173.1,173.2,173.2,173.2,173.2,173.2,173.2,173.2,173.2,173.2,173.2,173.3,173.3,173.3,173.3,173.3,173.3,173.3,173.3,173.3,173.4,173.4,173.4,173.4,173.4,173.4,173.4,173.4,173.4,173.4,173.5,173.5,173.5,173.5,173.5,173.5,173.5,173.5,173.5,173.5,173.5,173.5,173.5,173.5,173.5,173.5,173.5,173.5,173.5,173.5,173.5,173.5,173.5,173.6,173.6,173.6,173.6,173.6,173.6,173.6,173.6,173.7,173.7,173.7,173.7,173.7,173.7,173.7,173.7,173.7,173.7,173.7,173.7,173.7,173.8,173.8,173.8,173.8,173.8,173.8,173.8,173.9,173.9,173.9,173.9,173.9,173.9,173.9,173.9,173.9,173.9,173.9,173.9,173.9,173.9,173.9,173.9,174.0,174.0,174.0,174.0,174.0,174.0,174.0,174.0,174.0,174.0,174.0,174.0,174.1,174.1,174.1,174.1,174.1,174.1,174.1,174.1,174.1,174.1,174.1,174.1,174.1,174.1,174.1,174.1,174.2,174.2,174.2,174.2,174.2,174.2,174.2,174.2,174.2,174.2,174.2,174.3,174.3,174.3,174.3,174.3,174.3,174.3,174.3,174.3,174.3,174.3,174.3,174.3,174.4,174.4,174.4,174.4,174.4,174.4,174.4,174.4,174.4,174.4,174.4,174.4,174.4,174.4,174.4,174.4,174.5,174.5,174.5,174.5,174.5,174.5,174.6,174.6,174.6,174.6,174.6,174.6,174.6,174.6,174.6,174.6,174.6,174.6,174.6,174.6,174.6,174.6,174.6,174.7,174.7,174.7,174.7,174.7,174.7,174.7,174.7,174.7,174.7,174.7,174.7,174.7,174.7,174.7,174.7,174.7,174.7,174.7,174.7,174.7,174.8,174.8,174.8,174.8,174.8,174.8,174.8,174.8,174.9,174.9,174.9,174.9,174.9,174.9,174.9,174.9,174.9,174.9,174.9,174.9,174.9,174.9,174.9,174.9,174.9,175.0,175.0,175.0,175.0,175.0,175.0,175.0,175.0,175.0,175.0,175.0,175.0,175.0,175.1,175.1,175.1,175.1,175.1,175.1,175.1,175.1,175.1,175.1,175.1,175.1,175.1,175.1,175.1,175.1,175.1,175.1,175.2,175.2,175.2,175.2,175.2,175.2,175.2,175.2,175.2,175.2,175.2,175.2,175.2,175.2,175.2,175.2,175.2,175.2,175.2,175.2,175.2,175.2,175.2,175.2,175.2,175.2,175.2,175.2,175.2,175.2,175.2,175.2,175.3,175.3,175.3,175.3,175.3,175.3,175.3,175.3,175.3,175.3,175.3,175.3,175.3,175.3,175.3,175.3,175.3,175.3,175.3,175.3,175.3,175.4,175.4,175.4,175.4,175.4,175.4,175.4,175.4,175.4,175.4,175.5,175.5,175.5,175.5,175.5,175.5,175.5,175.5,175.5,175.5,175.5,175.5,175.5,175.5,175.5,175.5,175.5,175.5,175.5,175.5,175.5,175.5,175.5,175.5,175.5,175.5,175.5,175.5,175.5,175.5,175.5,175.5,175.5,175.6,175.6,175.6,175.6,175.6,175.6,175.6,175.6,175.6,175.6,175.6,175.6,175.6,175.6,175.6,175.6,175.6,175.6,175.6,175.7,175.7,175.7,175.7,175.7,175.7,175.7,175.7,175.7,175.7,175.7,175.7,175.7,175.7,175.7,175.7,175.7,175.7,175.8,175.8,175.8,175.8,175.8,175.8,175.8,175.8,175.8,175.8,175.8,175.8,175.8,175.8,175.8,175.8,175.8,175.8,175.8,175.8,175.8,175.8,175.8,175.8,175.9,175.9,175.9,175.9,175.9,175.9,175.9,175.9,175.9,175.9,175.9,175.9,175.9,175.9,175.9,175.9,176.0,176.0,176.0,176.0,176.0,176.0,176.0,176.0,176.0,176.0,176.0,176.0,176.0,176.0,176.1,176.1,176.1,176.1,176.1,176.1,176.1,176.1,176.1,176.1,176.1,176.1,176.1,176.1,176.1,176.1,176.1,176.2,176.2,176.2,176.2,176.2,176.2,176.2,176.2,176.2,176.2,176.2,176.2,176.2,176.2,176.2,176.2,176.2,176.2,176.2,176.2,176.2,176.2,176.2,176.2,176.2,176.2,176.2,176.2,176.3,176.3,176.3,176.3,176.3,176.3,176.3,176.3,176.3,176.3,176.3,176.3,176.3,176.3,176.3,176.4,176.4,176.4,176.4,176.4,176.4,176.4,176.4,176.4,176.4,176.4,176.4,176.4,176.4,176.4,176.4,176.4,176.4,176.4,176.4,176.5,176.5,176.5,176.5,176.5,176.5,176.5,176.5,176.5,176.5,176.5,176.6,176.6,176.6,176.6,176.6,176.6,176.6,176.6,176.6,176.6,176.6,176.6,176.6,176.6,176.6,176.6,176.6,176.7,176.7,176.7,176.7,176.7,176.7,176.7,176.7,176.7,176.7,176.7,176.7,176.7,176.7,176.7,176.8,176.8,176.8,176.8,176.8,176.8,176.8,176.8,176.8,176.8,176.8,176.8,176.8,176.8,176.9,176.9,176.9,176.9,176.9,176.9,176.9,176.9,176.9,176.9,176.9,176.9,176.9,176.9,176.9,176.9,176.9,176.9,176.9,176.9,176.9,176.9,176.9,177.0,177.0,177.0,177.0,177.0,177.0,177.0,177.0,177.0,177.0,177.0,177.0,177.0,177.1,177.1,177.1,177.1,177.1,177.1,177.1,177.1,177.1,177.1,177.2,177.2,177.2,177.2,177.2,177.2,177.2,177.2,177.2,177.2,177.2,177.2,177.2,177.2,177.2,177.2,177.3,177.3,177.3,177.3,177.3,177.3,177.3,177.3,177.4,177.4,177.4,177.4,177.4,177.4,177.4,177.4,177.4,177.4,177.4,177.4,177.4,177.5,177.5,177.5,177.5,177.5,177.5,177.5,177.5,177.5,177.5,177.5,177.5,177.5,177.5,177.5,177.6,177.6,177.6,177.6,177.6,177.6,177.6,177.6,177.6,177.6,177.6,177.6,177.7,177.7,177.7,177.7,177.7,177.7,177.7,177.7,177.7,177.7,177.7,177.7,177.7,177.7,177.8,177.8,177.8,177.8,177.8,177.8,177.8,177.8,177.8,177.8,177.9,177.9,177.9,177.9,177.9,178.0,178.0,178.0,178.0,178.0,178.0,178.0,178.1,178.1,178.1,178.1,178.1,178.1,178.1,178.1,178.1,178.1,178.1,178.1,178.1,178.1,178.1,178.1,178.1,178.2,178.2,178.2,178.2,178.2,178.2,178.2,178.2,178.2,178.2,178.3,178.3,178.3,178.3,178.3,178.3,178.3,178.4,178.4,178.4,178.4,178.4,178.4,178.4,178.4,178.4,178.4,178.5,178.5,178.5,178.5,178.5,178.5,178.5,178.5,178.5,178.5,178.5,178.5,178.5,178.5,178.5,178.6,178.6,178.6,178.6,178.6,178.7,178.7,178.7,178.7,178.7,178.7,178.7,178.7,178.7,178.7,178.7,178.7,178.7,178.7,178.7,178.8,178.8,178.8,178.8,178.8,178.9,178.9,178.9,178.9,179.0,179.0,179.0,179.0,179.0,179.0,179.1,179.1,179.1,179.1,179.1,179.2,179.2,179.2,179.2,179.2,179.2,179.2,179.3,179.3,179.3,179.4,179.4,179.4,179.5,179.5,179.5,179.5,179.5,179.5,179.6,179.6,179.6,179.7,179.7,179.7,179.7,179.7,179.7,179.8,179.8,179.8,179.8,179.9,179.9,180.0,180.1,180.2,180.3,180.3,180.3,180.4,180.4,180.4,180.4,180.6,180.7,180.7,181.4,181.7]}}}}};
+const $ = id => document.getElementById(id);
+const css = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+const rupees = v => "₹" + Math.round(v * 1000).toLocaleString("en-IN");
+const pct = x => (x * 100).toFixed(1) + "%";
+const lakh = v => "₹" + String(+(v / 100).toFixed(2)) + "L";
+const motion = matchMedia("(prefers-reduced-motion: no-preference)");
+const lastX = {};                       // marker position per chart, so it eases from where it was
+
+/* x range = 1st to 99th percentile of the random portfolios (the few beyond pile into the end bars), stretched to
+   take in ₹1 lakh when that is close, and always the rule's own result. */
+function scale(act) {
+  const s = act.random.slice().sort((a, b) => a - b), q = p => s[Math.round(p * (s.length - 1))];
+  let lo = q(0.01), hi = q(0.99);
+  if (lo > 100 && lo - 100 < 0.35 * (hi - lo)) lo = 100;
+  lo = Math.min(lo, act.end); hi = Math.max(hi, act.end);
+  const pad = (hi - lo) * 0.02;
+  return [lo - pad, hi + pad];
+}
+function ticks(lo, hi) {
+  for (const s of [1, 2, 2.5, 5, 10, 20, 25, 50, 100, 200, 250, 500]) {
+    const a = Math.ceil(lo / s), b = Math.floor(hi / s);
+    if (b - a + 1 <= 4) { const t = []; for (let k = a; k <= b; k++) t.push(k * s); return t; }
+  }
+  return [];
+}
+function draw(canvas, act, key, animate) {
+  const dpr = window.devicePixelRatio || 1, w = canvas.clientWidth, h = canvas.clientHeight;
+  canvas.width = w * dpr; canvas.height = h * dpr;
+  const c = canvas.getContext("2d");
+  const [lo, hi] = scale(act), B = 32, step = (hi - lo) / B, n = new Array(B).fill(0);
+  act.random.forEach(v => n[Math.max(0, Math.min(B - 1, Math.floor((v - lo) / step)))]++);
+  const top = Math.max(...n), X = v => (v - lo) / (hi - lo) * w, base = h - 24, bw = w / B;
+  const col = { beat: css("--bar"), rest: css("--soft"), fg: css("--fg"), muted: css("--muted") };
+  const font = "13px Inter, system-ui, sans-serif";
+  const money = 100 > lo && 100 < hi ? Math.round(X(100)) + 0.5 : null;
+  c.font = font; const twMoney = c.measureText("Money back").width;
+  c.font = "600 " + font; const twRule = c.measureText("This rule").width;
+  /* Labels sit in a strip above the bars, each on the side away from the other line. When the lines are too close
+     for that (one near the edge), the labels take two rows and both lines start below them, so nothing crosses. */
+  function labels(mx) {
+    const fit = (x, tw, right) => (right && x + 6 + tw > w) ? false : (!right && x - 6 - tw < 0) ? true : right;
+    if (money === null) return { rule: { right: fit(mx, twRule, mx < w * 0.7), y: 12 }, lineTop: 18 };
+    const m = { right: fit(money, twMoney, money > mx), y: 12 }, r = { right: fit(mx, twRule, mx >= money), y: 12 };
+    const span = (x, tw, right) => right ? [x, x + 6 + tw] : [x - 6 - tw, x];
+    const [a0, a1] = span(money, twMoney, m.right), [b0, b1] = span(mx, twRule, r.right);
+    if (a1 + 8 > b0 && b1 + 8 > a0) { r.y = 30; return { money: m, rule: r, lineTop: 36, two: true }; }
+    return { money: m, rule: r, lineTop: 18 };
+  }
+  const to = X(act.end), from = key in lastX ? lastX[key] : to;
+  const room = base - (labels(to).two ? 40 : 24);
+  lastX[key] = to;
+  const t0 = performance.now(), dur = animate && motion.matches ? 300 : 0;
+  function frame(now) {
+    const p = dur ? Math.min(1, (now - t0) / dur) : 1, e = 1 - Math.pow(1 - p, 3);
+    c.setTransform(dpr, 0, 0, dpr, 0, 0); c.clearRect(0, 0, w, h);
+    n.forEach((k, i) => {
+      if (!k) return;
+      const bh = Math.max(2, (k / top) * room) * e, mid = lo + (i + 0.5) * step;
+      c.fillStyle = mid < act.end ? col.beat : col.rest;
+      c.beginPath(); c.roundRect(i * bw + 1, base - bh, Math.max(1, bw - 2), bh, [2, 2, 0, 0]); c.fill();
     });
-
-    // tiles: an iridescent swirl, the same dither, drawn once
-    document.querySelectorAll(".ph[data-tile]").forEach((el, j) => {
-      const name = el.dataset.tile, ramp = rampOf(name), c = document.createElement("canvas");
-      const w = Math.max(80, Math.round(el.clientWidth / 5)), h = Math.round(w * 9 / 16);   // 5 px pixels
-      const field = name === "beam"
-        ? (() => { const f = beamField(w, h, 2.3); return (x, y) => { const [t, a] = f(x, y); return [t, a * .9]; }; })()
-        : (x, y) => {
-            const u = x / w, v = y / h, sw = noise(u * 2.2 + j * 3, v * 2.2) * 2.4 + noise(u * 6 + 9, v * 6 + j) * .5;
-            const t = (Math.sin((u * 1.3 + v * .9) * 3 + sw * 2.2) + 1) / 2;
-            return [t, .96 + .04 * noise(u * 9, v * 9 + j)];   // a light grain, almost solid
-          };
-      paint(c, w, h, field, ramp);
-      el.prepend(c);
+    c.font = font; c.fillStyle = col.muted; c.textBaseline = "alphabetic";
+    ticks(lo, hi).forEach(v => {
+      const x = X(v); c.textAlign = x < 24 ? "left" : x > w - 24 ? "right" : "center";
+      c.fillText(lakh(v), x, h - 4);
     });
-  })();
-</script>
-<script>
-  /* Chai, driven by scroll: the price is 730 cups of chai (two a day for a year), paid once, yours to keep. While you scroll
-     through the price section the cups count up: 2 a day, 60 a month, 730 a year; the grid fills and the Day / Month /
-     Year tabs follow. Desktop: the block pins while it counts. Phones: it counts as the grid scrolls up the screen.
-     A tab click scrolls to its point (or, unpinned, shows it until the next scroll). */
-  (() => {
-    const $ = id => document.getElementById(id);
-    const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
-    const SPRITE = ["#######", "#.....#", "#ttttt#", "#ttttt#", ".#ttt#.", ".#ttt#.", ".#ttt#.", ".#####."];
-    const track = $("ptrack"), grid = $("cupgrid"), N = $("cupsN"), Wd = $("cupsW"), tabs = [...document.querySelectorAll(".seg button")];
-    const rupees = $("rupees"), perCup = parseFloat(rupees.dataset.perCup);
-    if (perCup > 0) {
-      const price = "₹" + Math.round(perCup * 730).toLocaleString("en-IN");
-      rupees.innerHTML = `${price} <small>one time, yours to keep</small>`;
-      $("buy-price").textContent = price;
+    const mx = from + (to - from) * e, L = labels(mx);
+    if (money !== null) {
+      c.strokeStyle = col.muted; c.lineWidth = 1; c.setLineDash([4, 4]);
+      c.beginPath(); c.moveTo(money, L.lineTop); c.lineTo(money, base); c.stroke(); c.setLineDash([]);
+      c.font = font; c.fillStyle = col.muted; c.textAlign = L.money.right ? "left" : "right";
+      c.fillText("Money back", money + (L.money.right ? 6 : -6), L.money.y);
     }
-    const STAGES = [[0, 1, 2], [.3, 30, 60], [.62, 365, 730]];             // [from scroll, days, cups]
-    const AT = { 1: .1, 30: .45, 365: .85 };                                // where each tab sits
-    const stageAt = p => STAGES.reduce((m, st) => p >= st[0] ? st : m, STAGES[0]);
-    const pinned = () => getComputedStyle(track).height !== "auto" && track.offsetHeight > innerHeight * 1.5;
+    c.strokeStyle = col.fg; c.lineWidth = 2;
+    c.beginPath(); c.moveTo(mx, L.lineTop); c.lineTo(mx, base); c.stroke();
+    c.font = "600 " + font; c.fillStyle = col.fg; c.textAlign = L.rule.right ? "left" : "right";
+    c.fillText("This rule", mx + (L.rule.right ? 6 : -6), L.rule.y);
+    if (p < 1) requestAnimationFrame(frame);
+  }
+  if (dur) requestAnimationFrame(frame); else frame(t0);
+}
 
-    let H = 0, dpr = 1, last = -1, override = null;
-    const size = () => {                       // a fixed height that holds 730 cups at the smallest size: no jumps
-      const w = grid.getBoundingClientRect().width, cols = Math.floor(w / 9);
-      H = Math.max(140, Math.ceil(730 / cols) * 10); grid.style.height = H + "px"; dpr = devicePixelRatio || 1;
-      grid.width = Math.round(w * dpr); grid.height = Math.round(H * dpr); last = -1;
-    };
-    const draw = n => {
-      if (n === last) return; last = n;
-      const ctx = grid.getContext("2d"), w = grid.width / dpr;
-      ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.clearRect(0, 0, w, H);
-      let s = 4; for (; s > 1; s--) { const cols = Math.floor(w / (9 * s)); if (cols * Math.floor(H / (10 * s)) >= n) break; }   // biggest size that fits
-      const cw = 9 * s, ch = 10 * s, cols = Math.max(1, Math.floor(w / cw));
-      for (let k = 0; k < n; k++) {
-        const x0 = (k % cols) * cw, y0 = Math.floor(k / cols) * ch;
-        SPRITE.forEach((row, y) => [...row].forEach((c, x) => { if (c === ".") return;
-          ctx.fillStyle = c === "#" ? "rgba(228,228,228,.75)" : (((x + y + k) & 1) ? "#E0AF68" : "#c98a4a");
-          ctx.fillRect(x0 + x * s, y0 + y * s, s, s); }));
-      }
-    };
-    let cur = 0, target = 0, anim, days = 0;   // the scroll picks the stage; the count runs quickly to its true number
-    const paint = n => { N.textContent = n.toLocaleString("en-IN"); draw(n); };
-    const show = st => {
-      if (st[1] !== days) { days = st[1];
-        Wd.textContent = days === 1 ? "cups of chai a day" : days === 30 ? "cups of chai a month" : "cups of chai a year";
-        tabs.forEach(t => t.setAttribute("aria-pressed", String(+t.dataset.days === days))); }
-      if (st[2] === target) return; target = st[2]; cancelAnimationFrame(anim);
-      if (still) { cur = target; paint(cur); return; }
-      const from = cur, t0 = performance.now(), dur = 500;
-      const step = now => { const t = Math.min(1, (now - t0) / dur), e = 1 - (1 - t) ** 3;
-        cur = Math.round(from + (target - from) * e); paint(cur); if (t < 1) anim = requestAnimationFrame(step); };
-      anim = requestAnimationFrame(step);
-    };
-    const fit = () => {                        // a pinned block taller than the window: pin it by its bottom edge
-      const pin = track.firstElementChild; pin.style.top = Math.min(0, innerHeight - pin.offsetHeight) + "px"; };
-    const progress = () => {
-      if (pinned()) { const r = track.getBoundingClientRect(); return Math.max(0, Math.min(1, -r.top / (r.height - innerHeight))); }
-      const r = grid.getBoundingClientRect();  // unpinned: from the grid entering low on the screen to it nearing the top
-      return Math.max(0, Math.min(1, (innerHeight * .9 - r.top) / (innerHeight * .65)));
-    };
-    let ticking = false;
-    const onScroll = () => { if (ticking) return; ticking = true; requestAnimationFrame(() => { ticking = false;
-      if (override != null) { if (Math.abs(progress() - override) < .02) return; override = null; }
-      show(stageAt(progress())); }); };
-    tabs.forEach(t => t.addEventListener("click", () => {
-      const p = AT[t.dataset.days];
-      if (pinned()) { const top = track.getBoundingClientRect().top + scrollY; scrollTo({ top: top + (track.offsetHeight - innerHeight) * p, behavior: "smooth" }); }
-      else { override = progress(); show(stageAt(p)); }
-    }));
-    addEventListener("scroll", onScroll, { passive: true });
-    let rs; addEventListener("resize", () => { clearTimeout(rs); rs = setTimeout(() => { size(); fit(); last = -1; paint(cur); }, 150); });
-    size(); fit(); show(stageAt(progress()));
-  })();
-</script>
-<script>
-  /* The race, driven by scroll (real research results from race.json, loaded when the section comes near). The section
-     pins while you scroll through it and everything is a function of the scroll position p (0..1), so scrolling back
-     plays it backwards: the panel tips up in 3D, the backtest draws, the guess line follows the mouse (a tap on touch),
-     1,000 random portfolios rain in as dots, the strategy's marker lands; for the 52-week high, the years it never saw
-     follow. The panel only tips up as it arrives; then it stays still. Strategy buttons switch at any point. */
-  (() => {
-    const $ = id => document.getElementById(id);
-    const track = $("track"), cv = $("rcanvas"), tip = $("rtip"), panel = $("race3d"), cardsEl = $("rcards");
-    const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
-    const touch = matchMedia("(hover: none)").matches;
-    const INK = { line: "#24232A", axis: "#8A8890", dot: "#5a5862", dotHi: "#E4E4E4", me: "#D97757", guess: "#7AA2F7" };
-    const ORDER = ["hi52", "turtle", "rsi2", "mastack"];
-    const SHORT = { hi52: "52-week high", turtle: "Turtle breakout", rsi2: "RSI(2) dips", mastack: "Moving-average stack" };
-    // the timeline (fractions of the scroll through the section)
-    const T = { curve: [.08, .30], guess: [.30, .40], rain: [.40, .60], land: [.60, .68], swap: [.70, .86], land2: [.86, .92] };
-    const ease = t => t < 0 ? 0 : t > 1 ? 1 : 1 - (1 - t) ** 3;
-    const seg = (p, [a, b]) => Math.max(0, Math.min(1, (p - a) / (b - a)));
-    const lakh = v => "₹" + (v / 100).toFixed(2) + "L";
-    const pct = v => Math.round(v * 100) + "%";
-    const nn = a => a.n.toLocaleString("en-IN");
+function run(el, act, words, key, animate) {
+  const edge = act.beats >= 0.9;
+  el.innerHTML = `<div class="run-head"><span class="label">${words}, ${act.years.replace("-", "–")}</span>
+      <span class="verdict ${edge ? "edge" : "luck"}">${edge ? "Looks like an edge" : "No better than random picks"}</span></div>
+    <p class="beat">It beat <b class="num${edge ? " pos" : ""}">${pct(act.beats)}</b></p>
+    <p class="label cap">of 1,000 random portfolios</p>
+    <canvas class="hist" role="img" aria-label="Histogram of 1,000 random portfolios with this rule's result marked"></canvas>
+    <p class="money"><b class="num">₹1 lakh → ${rupees(act.end)}</b><span class="muted"><span class="num">${act.cagr.toFixed(1)}%</span> a year after costs</span></p>`;
+  draw(el.querySelector("canvas"), act, key, animate);
+}
 
-    let data, id = "hi52", P = 0, guess = null, guessed = false, hover = -1, live = false;
-    let W = 0, H = 0, dpr = 1, layouts = {};
-    const ctx = cv.getContext("2d"), PAD = { l: 56, r: 24, t: 28, b: 40 };
-    const card = () => data.cards[id], acts = () => card().acts;
-    const two = () => !!(acts().built && acts().unseen);
+function panel(el, act, words, key, animate) {
+  if (!act) {
+    el.className = "frame panel none";
+    el.innerHTML = `<div class="run-head"><span class="label">${words}</span></div>
+      <p class="say">Lost to random picks on the years it was built on, so it was never tested further.</p>`;
+    delete lastX[key];
+    return;
+  }
+  el.className = "frame panel";
+  run(el, act, words, key, animate);
+}
 
-    // ---------- geometry
-    const size = () => { const r = cv.getBoundingClientRect(); dpr = devicePixelRatio || 1; W = r.width; H = r.height;
-      cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr); layouts = {}; };
-    const range = a => { const lo = Math.min(a.random[0], a.end), hi = Math.max(a.random[a.random.length - 1], a.end);
-                         const m = (hi - lo) * .06; return [lo - m, hi + m]; };
-    const X = (v, a) => { const [lo, hi] = range(a); return PAD.l + (v - lo) / (hi - lo) * (W - PAD.l - PAD.r); };
-    const Xinv = (x, a) => { const [lo, hi] = range(a); return lo + (x - PAD.l) / (W - PAD.l - PAD.r) * (hi - lo); };
-    function dots(a, key) {           // a dot plot: each random portfolio stacked in its column (cached per size)
-      if (layouts[key]) return layouts[key];
-      const cols = Math.max(20, Math.floor((W - PAD.l - PAD.r) / 6)), counts = new Array(cols).fill(0);
-      const [lo, hi] = range(a), base = H - PAD.b, col = v => Math.min(cols - 1, Math.floor((v - lo) / (hi - lo) * cols));
-      a.random.forEach(v => counts[col(v)]++);
-      const step = Math.min(6, (base - PAD.t - 34) / Math.max(...counts)), sz = Math.max(1.6, Math.min(4.4, step - 1));
-      const cw = (W - PAD.l - PAD.r) / cols, fill = new Array(cols).fill(0);
-      return layouts[key] = a.random.map((v, i) => { const c = col(v), k = fill[c]++;
-        return { v, x: PAD.l + (c + .5) * cw, y: base - (k + .5) * step, sz, d: (i * 7919 % 1000) / 1000 }; });
-    }
+function show(rule, animate) {
+  const card = RACE.cards[rule];
+  document.querySelectorAll(".chip").forEach(b => b.setAttribute("aria-pressed", b.dataset.rule === rule));
+  panel($("built"), card.acts.built, "Years it was built on", "built", animate);
+  panel($("unseen"), card.acts.unseen, "Years it never saw", "unseen", animate);
+}
 
-    // ---------- drawing pieces
-    function axisX(a, alpha = 1) {
-      const [lo, hi] = range(a), base = H - PAD.b; ctx.globalAlpha = alpha;
-      ctx.strokeStyle = INK.line; ctx.beginPath(); ctx.moveTo(PAD.l, base + .5); ctx.lineTo(W - PAD.r, base + .5); ctx.stroke();
-      ctx.fillStyle = INK.axis; ctx.font = "12px 'JetBrains Mono', monospace"; ctx.textAlign = "center";
-      const st = [5, 10, 25, 50, 100].find(s => (hi - lo) / s <= (W < 500 ? 4 : 8)) || 100;
-      for (let v = Math.ceil(lo / st) * st; v <= hi; v += st) ctx.fillText(lakh(v), X(v, a), base + 22);
-      ctx.textAlign = "left"; ctx.fillText("What ₹1 lakh became, " + a.years, PAD.l, PAD.t - 10); ctx.globalAlpha = 1;
-    }
-    function vline(x, color, label, dashed, top, alpha = 1) {
-      ctx.save(); ctx.globalAlpha = alpha; ctx.strokeStyle = color; ctx.fillStyle = color; ctx.lineWidth = 2; if (dashed) ctx.setLineDash([5, 4]);
-      ctx.beginPath(); ctx.moveTo(x, top); ctx.lineTo(x, H - PAD.b); ctx.stroke(); ctx.setLineDash([]);
-      ctx.font = "bold 12px 'JetBrains Mono', monospace"; const right = x > W - 170;
-      ctx.textAlign = right ? "right" : "left"; ctx.fillText(label, x + (right ? -8 : 8), top + 12); ctx.restore();
-    }
-    function curve(a, q) {             // the backtest, drawn up to fraction q
-      const c = a.curve, n = Math.max(2, Math.ceil(c.length * q)), lo = Math.min(80, ...c), hi = Math.max(...c) * 1.06, base = H - PAD.b;
-      const x = i => PAD.l + i / (c.length - 1) * (W - PAD.l - PAD.r), y = v => base - (v - lo) / (hi - lo) * (base - PAD.t);
-      ctx.strokeStyle = INK.line; ctx.beginPath(); ctx.moveTo(PAD.l, y(100) + .5); ctx.lineTo(W - PAD.r, y(100) + .5); ctx.stroke();
-      ctx.fillStyle = INK.axis; ctx.font = "12px 'JetBrains Mono', monospace"; ctx.textAlign = "left"; ctx.fillText("₹1L", 8, y(100) + 4);
-      const [y0, y1] = a.years.split("-"); ctx.textAlign = "center"; ctx.fillText(y0, x(0) + 14, base + 22); ctx.fillText(y1, x(c.length - 1) - 14, base + 22);
-      const g = ctx.createLinearGradient(0, PAD.t, 0, base); g.addColorStop(0, "rgba(217,119,87,.30)"); g.addColorStop(1, "rgba(217,119,87,0)");
-      ctx.beginPath(); ctx.moveTo(x(0), base); for (let i = 0; i < n; i++) ctx.lineTo(x(i), y(c[i])); ctx.lineTo(x(n - 1), base); ctx.fillStyle = g; ctx.fill();
-      ctx.beginPath(); for (let i = 0; i < n; i++) (i ? ctx.lineTo : ctx.moveTo).call(ctx, x(i), y(c[i]));
-      ctx.strokeStyle = INK.me; ctx.lineWidth = 2.5; ctx.stroke(); ctx.lineWidth = 1;
-      const v = c[n - 1]; ctx.fillStyle = INK.me; ctx.font = "bold 13px 'JetBrains Mono', monospace"; ctx.textAlign = x(n - 1) > W - 80 ? "right" : "left";
-      ctx.beginPath(); ctx.arc(x(n - 1), y(v), 4, 0, 7); ctx.fill(); ctx.fillText(lakh(v), x(n - 1) + (x(n - 1) > W - 80 ? -10 : 10), y(v) - 10);
-      return v;
-    }
-    function rain(a, key, q, out = 0) { // dots falling in with q (0..1); out (0..1) = falling away
-      dots(a, key).forEach((d, i) => {
-        const p = ease((q - d.d * .6) / .4); if (p <= 0) return;
-        let y = PAD.t + (d.y - PAD.t) * p, al = 1;
-        if (out > 0) { const o = ease((out - d.d * .5) / .5); y += o * (H - d.y + 20); al = 1 - o; if (al <= 0) return; }
-        ctx.globalAlpha = al; ctx.fillStyle = i === hover && !out ? INK.dotHi : INK.dot; ctx.fillRect(d.x - d.sz / 2, y - d.sz / 2, d.sz, d.sz);
-      });
-      ctx.globalAlpha = 1;
-    }
-
-    // ---------- one frame from the scroll position
-    let shown = "", stageKey = "";
-    function words(h, p, key = h) {   // a short fade only when the stage changes; within a stage (a number counting up)
-      const full = h + "|" + p;       // the text is replaced in place, with steady-width digits, so nothing flickers
-      if (full === shown) return; shown = full;
-      const sh = $("sh"), sp = $("sp");
-      if (still || key === stageKey) { stageKey = key; sh.innerHTML = h; sp.innerHTML = p; sh.classList.remove("fade"); sp.classList.remove("fade"); return; }
-      stageKey = key; sh.classList.add("fade"); sp.classList.add("fade");
-      setTimeout(() => { if (stageKey !== key) return; const [hh, pp] = shown.split("|"); sh.innerHTML = hh; sp.innerHTML = pp;
-        sh.classList.remove("fade"); sp.classList.remove("fade"); }, 160);
-    }
-    function steps(n) { [...$("rsteps").children].forEach((li, i) => { li.className = i === n ? "on" : i < n ? "done" : ""; }); }
-
-    function frame() {
-      if (!data) return;
-      ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.clearRect(0, 0, W, H);
-      const c = card(), A = acts(), b = A.built || A.unseen, u = A.unseen, p = P;
-      $("rtitle").textContent = c.title;
-      const youGuess = g => guessed ? ` You guessed it would beat <b>${pct(g)}</b>.` : "";
-      const g1 = guess == null ? null : b.random.filter(v => v < guess).length / b.n;
-
-      if (p < T.guess[0]) {                                   // 1 and 2: pick, then the backtest draws
-        const q = seg(p, T.curve), v = still || q > 0 ? curve(b, still ? 1 : q) : 100;   // nothing drawn before the scroll starts
-        $("ryears").textContent = b.years; steps(q > 0 ? 1 : 0);
-        if (q <= 0) words("Pick a rule <span>you'd trust.</span>", "Then scroll, and race it against luck.");
-        else words(`₹1 lakh became <span class="num">${lakh(v).replace("L", " lakh")}.</span>`, `${b.years}, ${b.cagr}% a year. Would you trade it?`, "backtest");
-      } else if (p < T.rain[0]) {                             // 3: your guess follows the mouse (a tap on touch)
-        axisX(b); steps(2);
-        if (guess == null) guess = b.random[Math.floor(b.n * .8)];
-        ctx.fillStyle = INK.axis; ctx.font = "13px 'JetBrains Mono', monospace"; ctx.textAlign = "center";
-        ctx.fillText(touch ? "Tap where you think it lands" : "Move your mouse to where you think it lands", W / 2, (H - PAD.b + PAD.t) / 2);
-        vline(X(guess, b), INK.guess, "Your guess " + lakh(guess), true, PAD.t + 4);
-        words(`Where does it land among <span>${nn(b)} random portfolios?</span>`, `Same entry conditions, picked at random, same exits and costs. <b>${touch ? "Tap" : "Move your mouse over"} the chart</b> to guess.`);
-      } else {
-        const q = seg(p, T.rain), landed = seg(p, T.land), swapping = two() ? seg(p, T.swap) : 0;
-        if (swapping < .35) {                                 // 4: the rain, then the marker lands
-          axisX(b, 1 - swapping / .35); rain(b, "b", still ? 1 : q, swapping / .35 * 1.2);
-          if (guess != null && swapping === 0) vline(X(guess, b), INK.guess, "Your guess", true, PAD.t + 22);
-          if (landed > 0 && swapping === 0) vline(X(b.end, b), INK.me, SHORT[id] + " " + lakh(b.end), false, PAD.t + 4, landed);
-          $("ryears").textContent = b.years; steps(3);
-          if (landed <= 0) words(`Here come <span>${nn(b)} random portfolios.</span>`, "Each one picks at random among the same entry conditions. Same exits, same costs.");
-          else if (two()) words(`It beat <span>${pct(b.beats)}</span> of them.`, `On ${b.years}, the years it was built on. Looks like an edge.${youGuess(g1)}`);
-          else words(`It beat only <span>${pct(b.beats)}</span> of them.`, `Even on ${b.years}, the years it was built on. <b>Random picks did as well.</b>${youGuess(g1)}`);
-        } else {                                              // 5: the years it never saw (52-week high)
-          const q2 = (swapping - .35) / .65, landed2 = seg(p, T.land2);
-          axisX(u, ease(q2 * 2)); rain(u, "u", still ? 1 : q2 * 1.15);
-          if (landed2 > 0) vline(X(u.end, u), INK.me, SHORT[id] + " " + lakh(u.end), false, PAD.t + 4, landed2);
-          $("ryears").textContent = u.years; steps(3);
-          if (landed2 <= 0) words(`Then came <span>the years it never saw.</span>`, `${u.years}. The same rule, untouched, against ${nn(u)} new random portfolios.`);
-          else words(`It beat only <span>${pct(u.beats)}.</span>`, "On years it never saw. <b>No better than random picks.</b>");
-        }
-      }
-      $("shint").style.opacity = p < .03 ? 1 : 0;
-    }
-
-    // ---------- 3D: the panel tips up as it arrives with the scroll, then stays still (no turning, no leaning)
-    function tilt() {
-      const arrive = ease(seg(P, [0, .1]));
-      panel.style.transform = arrive >= 1 ? "none" : `translateY(${((1 - arrive) * 60).toFixed(1)}px) rotateX(${((1 - arrive) * 38).toFixed(2)}deg)`;
-      panel.style.opacity = (.35 + .65 * arrive).toFixed(3);
-    }
-
-    // ---------- input
-    let ticking = false;
-    const onScroll = () => { if (ticking) return; ticking = true; requestAnimationFrame(() => { ticking = false;
-      const r = track.getBoundingClientRect(), span = r.height - innerHeight;
-      P = Math.max(0, Math.min(1, -r.top / span)); frame(); tilt(); }); };
-    addEventListener("scroll", onScroll, { passive: true });
-    const inGuess = () => P >= T.guess[0] && P < T.rain[0];
-    const setGuess = clientX => { const r = cv.getBoundingClientRect(), b = acts().built || acts().unseen, [lo, hi] = range(b);
-      guess = Math.max(lo, Math.min(hi, Xinv(clientX - r.left, b))); guessed = true; frame(); };
-    addEventListener("pointermove", e => {
-      if (!live) return;
-      if (e.pointerType === "mouse" && inGuess()) setGuess(e.clientX);
-      if (P >= T.land[0]) {                                   // hover a dot
-        const cr = cv.getBoundingClientRect(), x = e.clientX - cr.left, y = e.clientY - cr.top;
-        const a = two() && seg(P, T.swap) >= .35 ? acts().unseen : (acts().built || acts().unseen), L = layouts[a === acts().unseen && two() ? "u" : "b"] || [];
-        let best = -1, bd = 144; L.forEach((d, i) => { const dd = (d.x - x) ** 2 + (d.y - y) ** 2; if (dd < bd) { bd = dd; best = i; } });
-        if (best !== hover) { hover = best; frame(); }
-        if (best >= 0) { tip.style.display = "block"; tip.textContent = `A random portfolio: ₹1L → ${lakh(L[best].v)}`;
-          tip.style.left = Math.min(W - 230, Math.max(0, x + 12)) + "px"; tip.style.top = Math.max(0, y - 36) + "px"; } else tip.style.display = "none";
-      }
-    }, { passive: true });
-    cv.addEventListener("pointerdown", e => { if (inGuess()) setGuess(e.clientX); });
-    cv.addEventListener("pointerleave", () => { tip.style.display = "none"; if (hover >= 0) { hover = -1; frame(); } });
-    let rs; addEventListener("resize", () => { clearTimeout(rs); rs = setTimeout(() => { size(); frame(); }, 150); });
-
-    function pick(k) {
-      id = k; guess = null; guessed = false; hover = -1; layouts = {}; shown = ""; stageKey = "";
-      cardsEl.querySelectorAll(".rcard").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.id === k)));
-      frame();
-    }
-
-    // ---------- start when the section comes near: load the data, run the tilt only while it is on screen
-    new IntersectionObserver(async ([e], o) => {
-      if (!e.isIntersecting) return; o.disconnect();
-      try { data = await (await fetch("race.json")).json(); } catch (_) { $("sp").textContent = "The race could not load."; return; }
-      cardsEl.replaceChildren(...ORDER.filter(k => data.cards[k]).map(k => { const b = document.createElement("button");
-        b.type = "button"; b.className = "rcard"; b.dataset.id = k; b.textContent = data.cards[k].title;
-        b.setAttribute("aria-pressed", String(k === id)); b.onclick = () => pick(k); return b; }));
-      size(); onScroll();
-    }, { rootMargin: "600px" }).observe(track);
-    new IntersectionObserver(([e]) => { live = e.isIntersecting; }).observe(track);
-  })();
+let current = "hi52";
+function render(animate) {
+  show(current, animate);
+}
+document.querySelectorAll(".chip").forEach(b => b.addEventListener("click", () => { current = b.dataset.rule; show(current, true); }));
+let t; addEventListener("resize", () => { clearTimeout(t); t = setTimeout(() => render(false), 150); });
+matchMedia("(prefers-color-scheme: light)").addEventListener("change", () => render(false));
+document.fonts.ready.then(() => render(false));
+render(true);
 </script>
 </body>
 </html>
