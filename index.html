@@ -221,6 +221,8 @@
   .plan-form[hidden], .btn[hidden] { display: none; }
   .plan-form input { width: 100%; }
   .ask .msg { width: 100%; font-size: 13px; color: var(--muted); }
+  .ask .google { white-space: nowrap; }
+  .plan-form .google { width: 100%; }
   .done { font-weight: 600; color: var(--pos); padding: 12px 0; }
   .trial-form input::placeholder { color: var(--muted); }
   .trial-form input:focus { outline: 2px solid var(--accent); outline-offset: 0; border-color: var(--accent); }
@@ -622,28 +624,69 @@ document.querySelectorAll("[data-checkout]").forEach(a => {
     a.hidden = true; f.hidden = false; f.querySelector("input[type=email]").focus();
   });
 });
-document.querySelectorAll(".ask").forEach(f => f.addEventListener("submit", async ev => {
-  ev.preventDefault();
-  const input = f.querySelector("input[type=email]"), btn = f.querySelector("button");
-  if (!input.value || !input.checkValidity()) { input.focus(); input.reportValidity(); return; }
+/* Sending a request: from a typed email, or from Google sign-in (Firebase). With Google the server checks the
+   sign-in and uses the address Google confirmed. Firebase loads only when someone clicks the Google button. */
+async function send(f, payload, shown) {
   let msg = f.querySelector(".msg");
   if (!msg) { msg = document.createElement("p"); msg.className = "msg"; msg.setAttribute("aria-live", "polite"); f.append(msg); }
-  btn.disabled = true; msg.textContent = "Sending…";
-  const email = input.value.trim(), kind = f.dataset.kind;
+  const btns = f.querySelectorAll("button");
+  btns.forEach(b => b.disabled = true); msg.textContent = "Sending…";
+  const kind = f.dataset.kind;
   try {
     const r = await fetch(REQUEST_URL, { method: "POST", headers: { "content-type": "application/json" },
-      body: JSON.stringify({ kind, email, website: f.querySelector(".hp").value }) });
+      body: JSON.stringify({ kind, website: f.querySelector(".hp").value, ...payload }) });
     const out = await r.json().catch(() => ({}));
     if (!r.ok || !out.ok) throw new Error(out.message || "");
     const done = document.createElement("p");
     done.className = "done"; done.setAttribute("role", "status");
-    done.textContent = (kind === "trial" ? THANKS.trial : THANKS.plan)(email);
+    done.textContent = (kind === "trial" ? THANKS.trial : THANKS.plan)(out.email || shown);
     f.replaceWith(done);
   } catch (err) {
-    btn.disabled = false;
+    btns.forEach(b => b.disabled = false);
     msg.textContent = (err && err.message) || "That didn't go through. Please try again, or write to hello@nadnaps.in.";
   }
+}
+document.querySelectorAll(".ask").forEach(f => f.addEventListener("submit", ev => {
+  ev.preventDefault();
+  const input = f.querySelector("input[type=email]");
+  if (!input.value || !input.checkValidity()) { input.focus(); input.reportValidity(); return; }
+  const email = input.value.trim();
+  send(f, { email }, email);
 }));
+
+const FIREBASE = {
+  apiKey: "AIzaSyDdE-L9UOff6rXjwxcWEWFUOKwGApiqc5o",
+  authDomain: "nadnaps-2d31c.firebaseapp.com",
+  projectId: "nadnaps-2d31c",
+  appId: "1:444271767597:web:0d022a3e6b7e72cc94c8a4",
+};
+const FB = "https://www.gstatic.com/firebasejs/13.5.1/";
+let fbAuth = null;
+async function googleToken() {
+  const [{ initializeApp }, A] = await Promise.all([import(FB + "firebase-app.js"), import(FB + "firebase-auth.js")]);
+  if (!fbAuth) fbAuth = { auth: A.getAuth(initializeApp(FIREBASE)), A };
+  const res = await fbAuth.A.signInWithPopup(fbAuth.auth, new fbAuth.A.GoogleAuthProvider());
+  return { token: await res.user.getIdToken(), email: res.user.email };
+}
+document.querySelectorAll(".ask").forEach(f => {
+  const g = document.createElement("button");
+  g.type = "button"; g.className = "btn quiet google"; g.textContent = "Continue with Google";
+  const submit = f.querySelector("button[type=submit]");
+  submit.after(g);
+  g.addEventListener("click", async () => {
+    let msg = f.querySelector(".msg");
+    try {
+      const { token, email } = await googleToken();
+      await send(f, { idToken: token }, email);
+    } catch (err) {
+      if (!msg) { msg = document.createElement("p"); msg.className = "msg"; msg.setAttribute("aria-live", "polite"); f.append(msg); }
+      const code = (err && err.code) || "";
+      msg.textContent = /popup-closed|cancelled-popup/.test(code) ? "" :
+        /popup-blocked/.test(code) ? "Your browser blocked the Google window. Allow pop-ups, or type your email." :
+        "Google sign-in didn't go through. Please try again, or type your email.";
+    }
+  });
+});
 
 /* Header: a quiet trial button once the hero is out of view; on narrow screens a Menu sheet. */
 const bar = document.getElementById("top-bar"), headTrial = bar.querySelector(".head-trial");
