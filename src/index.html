@@ -162,6 +162,9 @@
   .chip:hover { color: var(--fg); }
   .chip[aria-pressed="true"] { background: var(--soft); border-color: var(--muted); color: var(--fg); }
   .race { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-top: 24px; }
+  .race.one { grid-template-columns: 1fr; }
+  .race .panel[hidden] { display: none; }
+  .say.note { margin-top: 12px; color: var(--muted); }
   .bar-cta { display: flex; justify-content: space-between; align-items: center; gap: 16px; flex-wrap: wrap;
              margin-top: 32px; padding: 16px 24px; background: var(--card); border: 1px solid var(--line);
              border-radius: var(--r-card); }
@@ -708,19 +711,26 @@ function draw(canvas, act, key, animate) {
   if (dur) requestAnimationFrame(frame); else frame(t0);
 }
 
-function run(el, act, words, key, animate) {
+function run(el, act, words, key, animate, alone) {
   const edge = act.beats >= 0.9;
+  const s = act.random.slice().sort((a, b) => a - b), med = s[Math.floor(s.length / 2)];
+  const notes = [];
+  if ((s[Math.round(0.99 * (s.length - 1))] - s[Math.round(0.01 * (s.length - 1))]) / med < 0.1)
+    notes.push(`Random portfolios here all ended near ${rupees(med)}.`);
+  if (alone) notes.push("Lost to random picks on its own years, so it was never tested on new ones.");
+  const note = notes.join(" ");
   el.innerHTML = `<div class="run-head"><span class="label">${words}, ${act.years.replace("-", "–")}</span>
       <span class="verdict ${edge ? "edge" : "luck"}">${edge ? "Looks like an edge" : "No better than random picks"}</span></div>
     <p class="beat">It beat <b class="num${edge ? " pos" : ""}">${pct(act.beats)}</b></p>
     <p class="label cap">of 1,000 random portfolios</p>
     <canvas class="hist" role="img" aria-label="Histogram of 1,000 random portfolios with this rule's result marked"></canvas>
-    <p class="money"><b class="num">₹1 lakh → ${rupees(act.end)}</b><span class="muted"><span class="num">${act.cagr.toFixed(1)}%</span> a year after costs</span></p>`;
+    <p class="money"><b class="num">₹1 lakh → ${rupees(act.end)}</b><span class="muted"><span class="num">${act.cagr.toFixed(1)}%</span> a year after costs</span></p>${note ? `\n    <p class="say note">${note}</p>` : ""}`;
   draw(el.querySelector("canvas"), act, key, animate);
 }
 
-function panel(el, act, words, key, animate) {
+function panel(el, act, words, key, animate, alone) {
   if (!act) {
+    el.hidden = true;
     el.className = "frame panel none";
     el.innerHTML = `<div class="run-head"><span class="label">${words}</span></div>
       <p class="say">Lost to random picks on the years it was built on, so it was never tested further.</p>`;
@@ -728,14 +738,17 @@ function panel(el, act, words, key, animate) {
     return;
   }
   el.className = "frame panel";
-  run(el, act, words, key, animate);
+  el.hidden = false;
+  run(el, act, words, key, animate, alone);
 }
 
 function show(rule, animate) {
   const card = RACE.cards[rule];
   document.querySelectorAll(".chip").forEach(b => b.setAttribute("aria-pressed", b.dataset.rule === rule));
-  panel($("built"), card.acts.built, "Years it was built on", "built", animate);
+  const alone = !card.acts.unseen;
+  document.querySelector(".race").classList.toggle("one", alone);
   panel($("unseen"), card.acts.unseen, "Years it never saw", "unseen", animate);
+  panel($("built"), card.acts.built, "Years it was built on", "built", animate, alone);
 }
 
 let current = "hi52";
