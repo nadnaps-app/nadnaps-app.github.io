@@ -178,6 +178,12 @@
   .trial-form label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
   .trial-form input { min-height: 48px; min-width: 0; width: 280px; padding: 0 16px; border-radius: var(--r-control);
                       border: 1px solid var(--bar); background: var(--bg); color: var(--fg); font: 400 15px var(--sans); }
+  .hp { position: absolute; left: -9999px; width: 1px; height: 1px; opacity: 0; }
+  .plan-form { flex-direction: column; align-items: stretch; margin-top: auto; }
+  .plan-form[hidden], .btn[hidden] { display: none; }
+  .plan-form input { width: 100%; }
+  .ask .msg { width: 100%; font-size: 13px; color: var(--muted); }
+  .done { font-weight: 600; color: var(--pos); padding: 12px 0; }
   .trial-form input::placeholder { color: var(--muted); }
   .trial-form input:focus { outline: 2px solid var(--accent); outline-offset: 0; border-color: var(--accent); }
   .plans { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-top: 32px; }
@@ -330,7 +336,8 @@
       <h1>Test your trading rule <em>before you risk money.</em></h1>
       <p class="lead">NADNAPS tests your rule on Indian stocks since 2010, after costs, against <b>1,000 random portfolios</b>.
         Other apps show you a backtest. NADNAPS shows you if it beats luck.</p>
-      <form class="trial-form cta" action="#trial" novalidate>
+      <form class="trial-form ask cta" data-kind="trial" action="#trial" novalidate>
+        <input class="hp" type="text" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">
         <label for="hero-email">Your email</label>
         <input id="hero-email" type="email" name="email" autocomplete="email" placeholder="you@example.com" required>
         <button class="btn" type="submit">Start 7-day free trial</button>
@@ -401,7 +408,8 @@
         <p>Try everything free for 7 days.</p>
         <p class="small">No card needed. We email your key.</p>
       </div>
-      <form class="trial-form" id="trial-form" action="#trial" novalidate>
+      <form class="trial-form ask" id="trial-form" data-kind="trial" action="#trial" novalidate>
+        <input class="hp" type="text" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">
         <label for="trial-email">Your email</label>
         <input id="trial-email" type="email" name="email" autocomplete="email" placeholder="you@example.com" required>
         <button class="btn quiet" type="submit">Start 7-day free trial</button>
@@ -413,6 +421,12 @@
         <div class="amt num">₹799 <small>a month</small></div>
         <p class="sub">Cancel any time.</p>
         <a class="btn quiet" data-checkout="monthly" href="#buy-monthly">Get monthly</a>
+        <form class="trial-form ask plan-form" data-kind="monthly" action="#buy-monthly" hidden novalidate>
+          <input class="hp" type="text" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">
+          <label for="monthly-email">Your email</label>
+          <input id="monthly-email" type="email" name="email" autocomplete="email" placeholder="you@example.com" required>
+          <button class="btn quiet" type="submit">Send</button>
+        </form>
       </div>
       <div class="plan best" id="buy-yearly">
         <span class="badge">Best value</span>
@@ -420,12 +434,24 @@
         <div class="amt num">₹6,999 <small>a year</small></div>
         <p class="sub">₹583 a month, billed yearly. 3 months free.</p>
         <a class="btn" data-checkout="yearly" href="#buy-yearly">Get yearly</a>
+        <form class="trial-form ask plan-form" data-kind="yearly" action="#buy-yearly" hidden novalidate>
+          <input class="hp" type="text" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">
+          <label for="yearly-email">Your email</label>
+          <input id="yearly-email" type="email" name="email" autocomplete="email" placeholder="you@example.com" required>
+          <button class="btn quiet" type="submit">Send</button>
+        </form>
       </div>
       <div class="plan" id="buy-lifetime">
         <h3>Lifetime</h3>
         <div class="amt num">₹14,999 <small>once</small></div>
         <p class="sub">Pay once. First 100 buyers only.</p>
         <a class="btn quiet" data-checkout="lifetime" href="#buy-lifetime">Get lifetime</a>
+        <form class="trial-form ask plan-form" data-kind="lifetime" action="#buy-lifetime" hidden novalidate>
+          <input class="hp" type="text" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">
+          <label for="lifetime-email">Your email</label>
+          <input id="lifetime-email" type="email" name="email" autocomplete="email" placeholder="you@example.com" required>
+          <button class="btn quiet" type="submit">Send</button>
+        </form>
       </div>
     </div>
     <p class="fine price-fine">One key, two computers. 7-day <a href="legal/refunds.html">refund</a>, no questions.<br>
@@ -509,7 +535,8 @@
   <div class="wrap">
     <h2>Find out if your rule is skill or luck.</h2>
     <p class="lead">Try everything free for 7 days.</p>
-    <form class="trial-form cta" action="#trial" novalidate>
+    <form class="trial-form ask cta" data-kind="trial" action="#trial" novalidate>
+        <input class="hp" type="text" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">
       <label for="close-email">Your email</label>
       <input id="close-email" type="email" name="email" autocomplete="email" placeholder="you@example.com" required>
       <button class="btn" type="submit">Start 7-day free trial</button>
@@ -537,23 +564,42 @@
 <script>
 /* Checkout: the ONE place the payment and trial links live. Until checkout is built these are page anchors; drop the
    provider's payment links in here (and a trial form address in trialPost) and every button follows. */
-const MAIL = "hello@nadnaps.in";
-const mail = (subject, body) => "mailto:" + MAIL + "?subject=" + encodeURIComponent(subject) + "&body=" + encodeURIComponent(body);
-const CHECKOUT = {
-  trial: "#trial",
-  monthly: mail("NADNAPS monthly plan", "I'd like the monthly plan (₹799 a month).\n\nMy computer: Windows 11 / Linux\n"),
-  yearly: mail("NADNAPS yearly plan", "I'd like the yearly plan (₹6,999 a year).\n\nMy computer: Windows 11 / Linux\n"),
-  lifetime: mail("NADNAPS lifetime plan", "I'd like the lifetime plan (₹14,999 once).\n\nMy computer: Windows 11 / Linux\n"),
-  trialPost: null,              // until checkout is built: the trial form and the plans open an email to us
+/* Requests: the trial forms and the plan buttons send the email address to the NADNAPS server, which mails the
+   owner. The visitor stays on the page. Payment links replace the plan forms once checkout is built. */
+const REQUEST_URL = "https://nadnaps-support.nadnaps.workers.dev/v1/request";
+const THANKS = {
+  trial: e => "Thanks. We'll email your trial key to " + e + ".",
+  plan: e => "Thanks. We'll email " + e + " how to pay.",
 };
-document.querySelectorAll("[data-checkout]").forEach(a => { a.href = CHECKOUT[a.dataset.checkout]; });
-document.querySelectorAll(".trial-form").forEach(f => f.addEventListener("submit", e => {
-  if (CHECKOUT.trialPost) { e.target.action = CHECKOUT.trialPost; e.target.method = "post"; return; }
-  e.preventDefault();
-  const input = f.querySelector("input[type=email]"), note = f.querySelector(".note");
-  if (!input.checkValidity() || !input.value) { input.focus(); input.reportValidity(); return; }
-  location.href = mail("NADNAPS 7-day free trial", "Please send my free trial key to " + input.value + ".\n\nMy computer: Windows 11 / Linux\n");
-  if (note) note.textContent = "Your email app opened. Send the message and we'll email your key.";
+document.querySelectorAll("[data-checkout]").forEach(a => {
+  if (a.dataset.checkout === "trial") return;
+  a.addEventListener("click", ev => {
+    ev.preventDefault();
+    const f = a.parentElement.querySelector(".plan-form");
+    a.hidden = true; f.hidden = false; f.querySelector("input[type=email]").focus();
+  });
+});
+document.querySelectorAll(".ask").forEach(f => f.addEventListener("submit", async ev => {
+  ev.preventDefault();
+  const input = f.querySelector("input[type=email]"), btn = f.querySelector("button");
+  if (!input.value || !input.checkValidity()) { input.focus(); input.reportValidity(); return; }
+  let msg = f.querySelector(".msg");
+  if (!msg) { msg = document.createElement("p"); msg.className = "msg"; msg.setAttribute("aria-live", "polite"); f.append(msg); }
+  btn.disabled = true; msg.textContent = "Sending…";
+  const email = input.value.trim(), kind = f.dataset.kind;
+  try {
+    const r = await fetch(REQUEST_URL, { method: "POST", headers: { "content-type": "application/json" },
+      body: JSON.stringify({ kind, email, website: f.querySelector(".hp").value }) });
+    const out = await r.json().catch(() => ({}));
+    if (!r.ok || !out.ok) throw new Error(out.message || "");
+    const done = document.createElement("p");
+    done.className = "done"; done.setAttribute("role", "status");
+    done.textContent = (kind === "trial" ? THANKS.trial : THANKS.plan)(email);
+    f.replaceWith(done);
+  } catch (err) {
+    btn.disabled = false;
+    msg.textContent = (err && err.message) || "That didn't go through. Please try again, or write to hello@nadnaps.in.";
+  }
 }));
 
 /* Header: a quiet trial button once the hero is out of view; on narrow screens a Menu sheet. */
